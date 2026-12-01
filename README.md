@@ -1,55 +1,21 @@
-# Mintlify Starter Kit
+# Artery docs (docs.artery.money)
 
-Use the starter kit to get your docs deployed and ready to customize.
+Mintlify project holding the public **knowledge base** and **API docs**.
 
-Click the green **Use this template** button at the top of this repo to copy the Mintlify starter kit. The starter kit contains examples with
+- Preview locally: `npx mint dev` from this folder, then open http://localhost:3000
+- Navigation and branding: `docs.json`
+- Knowledge base articles: `knowledge-base/*.mdx`
+- API pages: `api-reference/*.mdx`
 
-- Guide pages
-- Navigation
-- Customizations
-- API reference pages
-- Use of popular components
+## Rules for writing here
 
-**[Follow the full quickstart guide](https://starter.mintlify.com/quickstart)**
+- **Publish only what's live.** Payouts stay on the "coming soon" page until the service launches.
+- **No prices.** Pricing is set per country and can include more than one price, so articles point to the dashboard and agreement instead of quoting numbers.
+- **No hard-coded settlement timing.** Schedules will shorten over time; articles say the schedule is shown in the dashboard.
+- **Keep the website's help widget in step.** Article titles and slugs are mirrored in `components/helpArticles.ts` in the website code.
 
-## AI-assisted writing
+## Before going live
 
-Set up your AI coding tool to work with Mintlify:
-
-```bash
-npx skills add https://mintlify.com/docs
-```
-
-This command installs Mintlify's documentation skill for your configured AI tools like Claude Code, Cursor, Windsurf, and others. The skill includes component reference, writing standards, and workflow guidance.
-
-See the guides for [Claude Code](https://www.mintlify.com/docs/guides/claude-code), [Codex](https://www.mintlify.com/docs/guides/codex), [Cursor](https://www.mintlify.com/docs/guides/cursor), and [Devin Desktop](https://www.mintlify.com/docs/guides/devin-desktop) for tool-specific setup.
-
-## Development
-
-Install the [Mintlify CLI](https://www.npmjs.com/package/mint) to preview your documentation changes locally. To install, use the following command:
-
-```
-npm i -g mint
-```
-
-Run the following command at the root of your documentation, where your `docs.json` is located:
-
-```
-mint dev
-```
-
-View your local preview at `http://localhost:3000`.
-
-## Publishing changes
-
-Install our GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app) to propagate changes from your repo to your deployment. Changes are deployed to production automatically after pushing to the default branch.
-
-## Need help?
-
-### Troubleshooting
-
-- If your dev environment isn't running: Run `mint update` to ensure you have the most recent version of the CLI.
-- If a page loads as a 404: Make sure you are running in a folder with a valid `docs.json`.
-
-### Resources
-- [Mintlify documentation](https://mintlify.com/docs)
+1. **Videos:** upload the partner videos to the Artery YouTube channel, then replace each `{/* VIDEO: ... */}` placeholder with a privacy-enhanced embed (`youtube-nocookie.com`).
+2. **API reference:** engineering supplies the OpenAPI file. Mintlify then generates the endpoint pages from it, and the hand-written endpoint pages here are replaced.
+3. **Hosting:** connect this folder (in a git repo) to a Mintlify account and point `docs.artery.money` at it.

@@ -1,37 +1,20 @@
-> **First-time setup**: Customize this file for your project. Prompt the user to customize this file for their project.
-> If you can run shell commands, run `mint instructions` before any Mintlify task. It prints current guidance for this CLI version. Check it before:
-> - building automations, CI, or scripts for these docs (Mintlify has built-in automations, Autopilot, and CI checks)
-> - changing who can read the docs, publishing, custom domains, or AI and agent features (MCP, llms.txt, skill.md, assistant)
->
-> If `mint` is not installed or says "Unknown command", run `npx mint@latest instructions`.
-> For broader Mintlify product knowledge, install the Mintlify skill: `npx skills add https://mintlify.com/docs`
+# Artery docs: instructions for AI tools and editors
 
-# Documentation project instructions
+This is the public documentation site for Artery (docs.artery.money), built on Mintlify.
 
-## About this project
+- Pages are MDX files with YAML frontmatter. Configuration and navigation live in `docs.json`.
+- `knowledge-base/` holds partner guides. `api-reference/` holds the API overview pages and `openapi.yaml`, from which the endpoint and webhook pages are generated.
 
-- This is a documentation site built on [Mintlify](https://mintlify.com)
-- Pages are MDX files with YAML frontmatter
-- Configuration lives in `docs.json`
-- Use the Mintlify MCP server, `https://mcp.mintlify.com`, to edit content and settings via MCP
-- Use the Mintlify docs MCP server, `https://www.mintlify.com/docs/mcp`, to query information about using Mintlify via MCP
+## Rules
 
-## Terminology
+- **Publish only what's live.** Payouts stay on the "coming soon" page until they launch.
+- **Never quote prices.** Pricing is set per country and per contract. Point to the dashboard and the agreement instead.
+- **Never hard-code settlement timing.** Say the schedule is shown in the dashboard.
+- **The API docs follow the code** in `Nuage-Payments/jano-money`. When the code changes, update `openapi.yaml` (or replace it with the code's Swagger export).
+- **Nothing internal goes in this repo.** Every page file is publicly reachable, even if it isn't in the navigation. Review notes and plans stay out.
+- **Keep the website help widget in step.** Article titles and slugs are mirrored in `components/helpArticles.ts` in the website code.
 
-{/* Add product-specific terms and preferred usage */}
-{/* Example: Use "workspace" not "project", "member" not "user" */}
+## Style
 
-## Style preferences
-
-{/* Add any project-specific style rules below */}
-
-- Use active voice and second person ("you")
-- Keep sentences concise — one idea per sentence
-- Use sentence case for headings
-- Bold for UI elements: Click **Settings**
-- Code formatting for file names, commands, paths, and code references
-
-## Content boundaries
-
-{/* Define what should and shouldn't be documented */}
-{/* Example: Don't document internal admin features */}
+- Plain English, second person ("you"), short sentences, sentence-case headings.
+- Explain a term the first time it's used.

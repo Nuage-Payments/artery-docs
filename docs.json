@@ -1,72 +1,195 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
-  "name": "Mintlify Starter Kit",
+  "name": "Artery",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#E8334A",
+    "light": "#FF6B7A",
+    "dark": "#E8334A"
   },
-  "favicon": "/favicon.svg",
-  "navigation": {
-    "pages": [
-      {
-        "group": "Getting Started",
-        "pages": [
-          "index",
-          "quickstart"
-        ]
-      }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
+  "background": {
+    "color": {
+      "light": "#FFFFFF",
+      "dark": "#0A0C10"
     }
+  },
+  "appearance": {
+    "default": "dark"
   },
   "logo": {
     "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
+    "dark": "/logo/dark.svg",
+    "href": "https://artery.money"
   },
+  "favicon": "/favicon.svg",
   "navbar": {
     "links": [
       {
         "label": "Support",
-        "href": "mailto:support@mintlify.com"
+        "href": "mailto:support@artery.money"
       }
     ],
     "primary": {
       "type": "button",
-      "label": "Dashboard",
-      "href": "https://app.mintlify.com"
+      "label": "Create a sandbox account",
+      "href": "https://dashboard.artery.money/register"
     }
   },
-  "contextual": {
-    "options": [
-      "copy",
-      "view",
-      "chatgpt",
-      "claude",
-      "perplexity",
-      "mcp",
-      "cursor",
-      "vscode"
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Knowledge base",
+        "groups": [
+          {
+            "group": "Getting started",
+            "pages": [
+              "knowledge-base/index",
+              "knowledge-base/create-sandbox-account",
+              "knowledge-base/go-live",
+              "knowledge-base/sign-in-and-lockouts",
+              "knowledge-base/manage-api-keys"
+            ]
+          },
+          {
+            "group": "Collections",
+            "pages": [
+              "knowledge-base/how-collections-work",
+              "knowledge-base/finding-a-transaction"
+            ]
+          },
+          {
+            "group": "Balance and settlement",
+            "pages": [
+              "knowledge-base/reading-your-balances",
+              "knowledge-base/settlement-timing"
+            ]
+          },
+          {
+            "group": "Funding and withdrawals",
+            "pages": [
+              "knowledge-base/funding-with-stablecoin",
+              "knowledge-base/withdrawal-wallets"
+            ]
+          },
+          {
+            "group": "Fees and rates",
+            "pages": [
+              "knowledge-base/fees-and-rates"
+            ]
+          },
+          {
+            "group": "Account",
+            "pages": [
+              "knowledge-base/settings-and-logs",
+              "knowledge-base/statements"
+            ]
+          },
+          {
+            "group": "Compliance",
+            "pages": [
+              "knowledge-base/compliance"
+            ]
+          },
+          {
+            "group": "Coming soon",
+            "pages": [
+              "knowledge-base/payouts"
+            ]
+          },
+          {
+            "group": "Help",
+            "pages": [
+              "knowledge-base/contact"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API docs",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "api-reference/index",
+              "api-reference/authentication",
+              "api-reference/conventions"
+            ]
+          },
+          {
+            "group": "Account",
+            "openapi": "api-reference/openapi.yaml",
+            "pages": [
+              "GET /whoami"
+            ]
+          },
+          {
+            "group": "PINs",
+            "openapi": "api-reference/openapi.yaml",
+            "pages": [
+              "POST /pins",
+              "GET /pins/{collection_id}"
+            ]
+          },
+          {
+            "group": "Balance",
+            "openapi": "api-reference/openapi.yaml",
+            "pages": [
+              "GET /balance"
+            ]
+          },
+          {
+            "group": "Funding",
+            "openapi": "api-reference/openapi.yaml",
+            "pages": [
+              "GET /funding/addresses",
+              "GET /funding/deposits"
+            ]
+          },
+          {
+            "group": "Withdrawals",
+            "openapi": "api-reference/openapi.yaml",
+            "pages": [
+              "GET /destinations",
+              "POST /withdrawals",
+              "GET /withdrawals",
+              "GET /withdrawals/{id}"
+            ]
+          },
+          {
+            "group": "Webhooks",
+            "openapi": "api-reference/openapi.yaml",
+            "pages": [
+              "api-reference/webhooks",
+              "webhook pin.created",
+              "webhook pin.paid",
+              "webhook deposit.confirmed",
+              "webhook deposit.expired",
+              "webhook deposit.settled",
+              "webhook funding.received",
+              "webhook withdrawal_destination.activated",
+              "webhook withdrawal_destination.revoked",
+              "webhook withdrawal.instructed",
+              "webhook withdrawal.sent",
+              "webhook withdrawal.failed"
+            ]
+          },
+          {
+            "group": "Errors",
+            "pages": [
+              "api-reference/errors"
+            ]
+          }
+        ]
+      }
     ]
   },
   "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
+    "socials": {}
+  },
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/knowledge-base"
     }
-  }
+  ]
 }
