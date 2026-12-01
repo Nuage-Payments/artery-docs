@@ -1,0 +1,29 @@
+---
+title: "Settlement timing"
+description: "When collections move from Pending to Available, and what affects the date."
+---
+
+Settlement is when a confirmed collection moves from your **Pending** balance into **Available**, where you can use it.
+
+## Your schedule
+
+Every partner has a settlement schedule, set when your account goes live. It's either **daily** or **weekly**, with a set number of business days between payment and settlement.
+
+Your schedule is always shown on your **Balances** settlement card and in **Settings**. Check there rather than relying on a fixed number, because schedules get shorter as faster payment rails come online.
+
+## How a due date is set
+
+When Easypay confirms a payment, the collection is stamped with its **settlement due date**, using the schedule in force at the time it was paid. That date never moves later.
+
+- Settlement runs on **South African business days** only. A collection due on a weekend or public holiday settles on the next business day.
+- If your schedule changes, the new schedule applies to collections paid after the change. Dates already stamped stay as they are.
+
+## Collections on hold
+
+Occasionally Artery may hold a single collection, for example to check a payment. A held collection shows as **On hold**, and settlement skips it until it's released. It then settles in the next batch.
+
+If you have questions about a held collection, email [support@artery.money](mailto:support@artery.money) with its transaction id.
+
+## Getting notified
+
+Artery sends a `deposit.settled` webhook when a collection settles. Each settlement also appears on your next [statement](/knowledge-base/statements).

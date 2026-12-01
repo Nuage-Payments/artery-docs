@@ -1,0 +1,41 @@
+---
+title: "Withdrawal wallets"
+description: "Add a stablecoin wallet, how Artery approves it, and how to withdraw your Available balance."
+---
+
+You withdraw your **Available** balance in **USDT on Tron**, to a wallet Artery has approved.
+
+You add and remove wallets **in the dashboard**. Withdrawals themselves are made **through the API**. Keeping wallet changes out of the API means a leaked API key can never send your money to a new address.
+
+## Add a wallet
+
+<Steps>
+  <Step title="Propose it in the dashboard">
+    Enter a label, the asset, the network and the address. The address format is checked for the network you choose. The wallet starts as **Pending review**.
+  </Step>
+  <Step title="Artery reviews it">
+    Artery's team checks the wallet and approves or rejects it, with a note.
+  </Step>
+  <Step title="Cooling-off">
+    An approved wallet enters a short **cooling-off** period before it can be used. Its end time is shown on the wallet.
+  </Step>
+  <Step title="Active">
+    The wallet becomes **Active** and can receive withdrawals. You receive a `withdrawal_destination.activated` webhook.
+  </Step>
+</Steps>
+
+You can remove a wallet in the dashboard at any time. Removal takes effect at once, and you receive `withdrawal_destination.revoked`. Your code can list your wallets and their status with `GET /destinations`.
+
+## Withdraw
+
+Send `POST /withdrawals` with the wallet's id and the amount.
+
+- **The amount is what the wallet receives**, in US cents. Artery's withdrawal fee, which covers the network cost, is **added on top**.
+- The amount plus the fee is moved to **Reserved** immediately, and leaves your balance when sent.
+- You receive `withdrawal.instructed`, then `withdrawal.sent` once it's on chain, or `withdrawal.failed` if it fails, in which case the reserved total goes back to Available.
+
+For example, to send exactly $1,000 with a $5 fee, $1,005 is taken from your balance and $1,000 arrives.
+
+See [Withdraw to a wallet](/api-reference/withdrawals/withdraw-to-a-wallet) in the API docs.
+
+<Warning>Withdrawals need an API key with the `withdrawals:write` scope, which has to be granted on purpose, and that key only works from the IP addresses on its allowlist. See [Manage API keys](/knowledge-base/manage-api-keys).</Warning>

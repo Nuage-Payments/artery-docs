@@ -1,0 +1,47 @@
+---
+title: "How collections work"
+description: "How a collection moves from an Easypay PIN to dollars in your Available balance."
+---
+
+{/* VIDEO: How collections work — replace with YouTube embed */}
+<Note>A video walkthrough of this article is coming soon.</Note>
+
+A **collection** is rand paid by one of your end users, credited to you in US dollars.
+
+## From PIN to Available
+
+<Steps>
+  <Step title="You request a PIN">
+    Your app asks the Artery API for a PIN for one amount, with your own reference for the payment. The collection appears in **Transactions** as **Awaiting payment**.
+
+    The rate is **locked the moment the PIN is issued**, so the dollars you'll receive are fixed before your end user pays.
+  </Step>
+  <Step title="Your end user pays">
+    Your end user pays the PIN through Easypay: in their banking app, or by card or cash at the till of a participating retailer.
+  </Step>
+  <Step title="Easypay confirms the payment">
+    The net amount (after fees) lands in your **Pending** balance, and the collection is stamped with the date it's due to settle. Artery sends you a `deposit.confirmed` webhook.
+  </Step>
+  <Step title="Settlement">
+    On the due date, the settlement batch moves the amount into **Available**, and the collection shows as **Settled**. See [Settlement timing](/knowledge-base/settlement-timing).
+  </Step>
+</Steps>
+
+Only your **Available** balance can be withdrawn. Pending can't, until it settles.
+
+## Unpaid PINs
+
+An unpaid PIN **expires after 24 hours** and shows as **Failed**. The rate lock expires with it: nothing is converted, and nothing is owed.
+
+## Limits
+
+Each collection has a maximum amount. A request over it is refused with `AMOUNT_EXCEEDS_LIMIT`, and no PIN is created. Your limits are shown under **Settings → Limits**.
+
+## Testing in the sandbox
+
+There's no Easypay in the sandbox, so nothing pays a PIN for you.
+
+1. Issue a test PIN through the API, or with **Issue a test PIN** under **Transactions**.
+2. Click **Mark paid** to move it to Pending, or **Expire** to fail it.
+
+The same webhooks fire as in live, with the same payloads, so you can build against every step.

@@ -1,0 +1,35 @@
+---
+title: "Sign-in and lockouts"
+description: "How two-factor sign-in works, what happens after rejected codes, and how a held account is released."
+---
+
+{/* VIDEO: Sign-in and lockouts — replace with YouTube embed */}
+<Note>A video walkthrough of this article is coming soon.</Note>
+
+## Signing in
+
+1. Enter your work email and password, then click **Continue**.
+2. Enter the six-digit code from your second factor.
+
+You can tick **Remember this browser for 30 days**. That only skips the code at sign-in. Creating or revoking an API key always asks for a fresh code, on every device.
+
+## Rejected codes and locks
+
+If a code is rejected, Artery tells you which attempt that was. Wait for the next code rather than retyping the same one.
+
+| What happens | Result |
+|---|---|
+| Five rejected codes | Sign-in is **locked for 15 minutes**. The screen shows exactly when the lock lifts. |
+| Three locks within 24 hours | The account is **held**. Waiting won't clear a hold: Artery has to release it. |
+
+To release a held account, reply to the email Artery sent you, quoting the reference shown on screen.
+
+## Your integration keeps running
+
+A lock or a hold never touches your integration. API keys aren't sign-in credentials, so collections, settlement and withdrawals carry on as normal.
+
+<Warning>Artery will never ask you for a code, a password or an API key.</Warning>
+
+## Lost your second factor?
+
+Ask Artery to reset it. Email [support@artery.money](mailto:support@artery.money) from your account's work email.
