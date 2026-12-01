@@ -1,0 +1,821 @@
+openapi: 3.1.0
+info:
+  title: Artery Partner API
+  version: 0.2.0-draft
+  summary: Collect rand in South Africa through Easypay PINs and receive US dollars.
+  description: |
+    The Artery Partner API lets your platform collect rand from customers in South Africa through
+    Easypay PINs, and receive the net amount in US dollars on your Artery balance. You fund and
+    withdraw that balance in stablecoin.
+
+    **Draft (1 Dec 2026).** Realigned by hand to the partner routes in `Nuage-Payments/jano-money`
+    (`dev`): `artery/artery-b2b.controller.ts`, `custody/custody-withdrawals.controller.ts`,
+    `artery/withdrawal-destinations.controller.ts`, `custody/funding.controller.ts`, with types from
+    `packages/types/src/artery.ts` and `custody.ts`. The code also generates its own OpenAPI file
+    (`@nestjs/swagger`, `/api/v1/docs-json`); once exported it should replace this file. Charges and
+    transfers (the Flutterwave consumer rail) are left out: they're off on the standalone Artery API.
+  contact:
+    name: Artery support
+    email: support@artery.money
+    url: https://docs.artery.money
+
+servers:
+  - url: https://api.artery.money/api/v1/artery/b2b
+    description: Live
+  - url: https://uat-api.artery.money/api/v1/artery/b2b
+    description: Test (UAT). The partner sandbox address is still to be confirmed.
+
+security:
+  - apiKey: []
+
+tags:
+  - name: Account
+    description: Check which organization and key you're using.
+  - name: PINs
+    description: Easypay PINs your customers pay.
+  - name: Balance
+    description: Your balance in US dollars.
+  - name: Funding
+    description: Stablecoin deposit addresses and the deposits made to them.
+  - name: Withdrawals
+    description: Withdrawal wallets and withdrawals in stablecoin.
+
+paths:
+  /whoami:
+    get:
+      tags: [Account]
+      operationId: whoami
+      summary: Check your API key
+      description: Returns the organization and API key the request was made with. Useful to test your setup.
+      responses:
+        "200":
+          description: Your organization and key.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WhoAmI" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /pins:
+    post:
+      tags: [PINs]
+      operationId: createPin
+      summary: Create a PIN
+      description: |
+        Creates an Easypay PIN for an amount in rand. Your customer pays it through Easypay. The
+        USD/ZAR rate and the fee are locked when the PIN is created, and an unpaid PIN expires after
+        24 hours. Needs the `pins:create` scope (or a write key).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PinCreate" }
+            example:
+              amount_cents: 185000
+              partner_ref: "ORD-88421"
+      responses:
+        "201":
+          description: The PIN was created and is unpaid.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Pin" }
+              example:
+                collection_id: "00000123"
+                pin: "95974010123456789012"
+                amount_cents: 185000
+                currency: ZAR
+                status: UNPAID
+                is_reusable: false
+                min_amount_cents: null
+                max_amount_cents: null
+                label: null
+                total_collected_cents: 0
+                payment_count: 0
+                created_at: "2026-09-16T09:12:00.000Z"
+                expires_at: "2026-09-17T09:12:00.000Z"
+                paid_at: null
+                partner_ref: "ORD-88421"
+                rate_lock:
+                  pair: USD/ZAR
+                  rate: "16.69210000"
+                  locked_until: "2026-09-17T09:12:00.000Z"
+                  expected_usd_cents_gross: 11083
+                  expected_usd_cents_net: 10695
+                  fee_lines:
+                    - code: billpay_deposit
+                      description: Easypay PIN deposit
+                      fee_type: PERCENTAGE
+                      percent: 3.5
+                      flat_fee_zar_cents: 0
+                      amount_zar_cents: 6475
+                      amount_usd_cents: 388
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /pins/{collection_id}:
+    get:
+      tags: [PINs]
+      operationId: getPin
+      summary: Get a PIN
+      description: Returns one of your PINs and its current status. Needs `pins:read` (or a read key).
+      parameters:
+        - name: collection_id
+          in: path
+          required: true
+          description: The PIN's `collection_id`, for example `00000123`.
+          schema: { type: string }
+      responses:
+        "200":
+          description: The PIN.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Pin" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /balance:
+    get:
+      tags: [Balance]
+      operationId: getBalance
+      summary: Get your balance
+      description: |
+        Returns your balance in US cents. Available is already net of Reserved, and
+        Total = Available + Pending + Reserved. Needs `balance:read` (or a read key).
+      responses:
+        "200":
+          description: Your balance.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Balance" }
+              example:
+                organization_id: "8c1f2a4e-0b7d-4c55-9a61-2f3e9d0b7a10"
+                currency: USD
+                available_balance_cents: 128450000
+                pending_balance_cents: 39731216
+                reserved_balance_cents: 5014928
+                total_balance_cents: 173196144
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /funding/addresses:
+    get:
+      tags: [Funding]
+      operationId: listFundingAddresses
+      summary: List your deposit addresses
+      description: |
+        Returns your stablecoin deposit addresses and the asset/network pairs enabled for funding.
+        Addresses are requested in the dashboard and are never created over the API. Needs
+        `funding:read` (or a read key).
+      responses:
+        "200":
+          description: Your addresses and the enabled routes.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FundingAddressList" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /funding/deposits:
+    get:
+      tags: [Funding]
+      operationId: listFundingDeposits
+      summary: List your stablecoin deposits
+      description: Returns stablecoin deposits into your addresses, newest first. Needs `funding:read` (or a read key).
+      parameters:
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: A page of deposits.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FundingDepositList" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /destinations:
+    get:
+      tags: [Withdrawals]
+      operationId: listDestinations
+      summary: List withdrawal wallets
+      description: |
+        Returns your withdrawal wallets. Wallets are proposed and removed in the dashboard, never over
+        the API, so a leaked key can't redirect funds. Also served at `/withdrawal-destinations`.
+        Needs `destinations:read` (or a read key).
+      parameters:
+        - name: status
+          in: query
+          required: false
+          description: Only wallets in this status.
+          schema: { $ref: "#/components/schemas/DestinationStatus" }
+      responses:
+        "200":
+          description: Your withdrawal wallets.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DestinationList" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /withdrawals:
+    post:
+      tags: [Withdrawals]
+      operationId: createWithdrawal
+      summary: Withdraw to a wallet
+      description: |
+        Withdraws from your Available balance to one of your `ACTIVE` wallets. The wallet fixes the
+        asset, network and address.
+
+        `amountMinor` is what the wallet **receives**, in US cents (1 USDT = 100 cents). Artery's
+        withdrawal fee is added on top, and `amountMinor + feeMinor` is reserved from Available
+        straight away.
+
+        Needs the `withdrawals:write` scope, which a generic write key doesn't include, and the key
+        must have an IP allowlist.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: A unique value per withdrawal, at most 64 characters. Retrying with the same key returns the original withdrawal (200) instead of creating another.
+          schema: { type: string, maxLength: 64 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WithdrawalCreate" }
+            example:
+              destinationId: "dst_3Fv8Qa"
+              amountMinor: 5000000
+              reference: "treasury-sweep-2026-09-16"
+      responses:
+        "200":
+          description: An earlier request with the same `Idempotency-Key`; the original withdrawal is returned.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Withdrawal" }
+        "201":
+          description: The withdrawal was instructed and the total reserved.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Withdrawal" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    get:
+      tags: [Withdrawals]
+      operationId: listWithdrawals
+      summary: List withdrawals
+      description: Returns your withdrawals, newest first. Needs `withdrawals:read` (or a read key).
+      parameters:
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: A page of withdrawals.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WithdrawalList" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /withdrawals/{id}:
+    get:
+      tags: [Withdrawals]
+      operationId: getWithdrawal
+      summary: Get a withdrawal
+      description: Returns one withdrawal. Needs `withdrawals:read` (or a read key).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: The withdrawal.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Withdrawal" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+webhooks:
+  pin.created:
+    post:
+      summary: PIN created
+      description: Event `pin.created`. A PIN was created. `data` is the PIN.
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PinEvent" }
+      responses:
+        "200": { description: Acknowledge with any 2xx. }
+  pin.paid:
+    post:
+      summary: PIN paid
+      description: Event `pin.paid`. Easypay reported the PIN paid. Use `deposit.confirmed` for the booked amounts.
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PinPaidEvent" }
+      responses:
+        "200": { description: Acknowledge with any 2xx. }
+  deposit.confirmed:
+    post:
+      summary: Deposit confirmed
+      description: Event `deposit.confirmed`. The collection is booked; the net amount is in Pending with its settlement due date.
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DepositConfirmedEvent" }
+      responses:
+        "200": { description: Acknowledge with any 2xx. }
+  deposit.expired:
+    post:
+      summary: Deposit expired
+      description: Event `deposit.expired`. An unpaid PIN passed its 24-hour expiry. Nothing was collected or converted.
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DepositExpiredEvent" }
+      responses:
+        "200": { description: Acknowledge with any 2xx. }
+  deposit.settled:
+    post:
+      summary: Deposit settled
+      description: Event `deposit.settled`. The collection's net amount moved from Pending to Available in a settlement batch.
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DepositSettledEvent" }
+      responses:
+        "200": { description: Acknowledge with any 2xx. }
+  funding.received:
+    post:
+      summary: Funding received
+      description: Event `funding.received`. A stablecoin deposit was credited to Available.
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FundingEvent" }
+      responses:
+        "200": { description: Acknowledge with any 2xx. }
+  withdrawal_destination.activated:
+    post:
+      summary: Wallet activated
+      description: Event `withdrawal_destination.activated`. A wallet passed review and its cooling-off period, and can now receive withdrawals.
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DestinationEvent" }
+      responses:
+        "200": { description: Acknowledge with any 2xx. }
+  withdrawal_destination.revoked:
+    post:
+      summary: Wallet revoked
+      description: Event `withdrawal_destination.revoked`. A wallet was removed and can no longer receive withdrawals.
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DestinationEvent" }
+      responses:
+        "200": { description: Acknowledge with any 2xx. }
+  withdrawal.instructed:
+    post:
+      summary: Withdrawal instructed
+      description: Event `withdrawal.instructed`. A withdrawal was accepted and its total reserved.
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WithdrawalEvent" }
+      responses:
+        "200": { description: Acknowledge with any 2xx. }
+  withdrawal.sent:
+    post:
+      summary: Withdrawal sent
+      description: Event `withdrawal.sent`. The withdrawal is on chain; `txHash` is set.
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WithdrawalEvent" }
+      responses:
+        "200": { description: Acknowledge with any 2xx. }
+  withdrawal.failed:
+    post:
+      summary: Withdrawal failed
+      description: Event `withdrawal.failed`. The withdrawal failed and the reserved total was released. See `failureReason`.
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WithdrawalEvent" }
+      responses:
+        "200": { description: Acknowledge with any 2xx. }
+
+components:
+  securitySchemes:
+    apiKey:
+      type: http
+      scheme: bearer
+      description: |
+        Send your key as `Authorization: Bearer <key>`. Sandbox keys start `art_test_ro_` (read) or
+        `art_test_rw_` (write). A key only works in its own environment, and a key with an IP
+        allowlist only works from those addresses.
+
+  parameters:
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      description: The `nextCursor` from the previous page.
+      schema: { type: string }
+    Limit:
+      name: limit
+      in: query
+      required: false
+      description: Records per page, 1–100. Defaults to 50.
+      schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+
+  responses:
+    BadRequest:
+      description: The request is invalid, for example `INVALID_AMOUNT`, `AMOUNT_EXCEEDS_LIMIT` or `INVALID_COLLECTION_ID`.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { statusCode: 400, message: AMOUNT_EXCEEDS_LIMIT, error: Bad Request }
+    Unauthorized:
+      description: The key is missing, malformed, unknown, expired, or for the other environment.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { statusCode: 401, message: Invalid API key, error: Unauthorized }
+    Forbidden:
+      description: The key lacks the scope, or the request came from an address not on the key's IP allowlist.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { statusCode: 403, message: IP not allowed, error: Forbidden }
+    NotFound:
+      description: No such record on your account.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { statusCode: 404, message: PIN not found, error: Not Found }
+
+  schemas:
+    Error:
+      type: object
+      required: [statusCode, message]
+      properties:
+        statusCode: { type: integer }
+        message:
+          description: An error code such as `INVALID_AMOUNT`, or a short explanation.
+          oneOf:
+            - type: string
+            - type: array
+              items: { type: string }
+        error: { type: string }
+
+    WhoAmI:
+      type: object
+      properties:
+        organization:
+          type: object
+          properties:
+            id: { type: string }
+            name: { type: string }
+            slug: { type: string }
+            tier: { type: string, enum: [SANDBOX, STARTER, GROWTH, ENTERPRISE] }
+            kybStatus: { type: string }
+        apiKey:
+          type: object
+          properties:
+            id: { type: string }
+            name: { type: string }
+            keyPrefix: { type: string }
+            environment: { type: string, enum: [SANDBOX, LIVE] }
+            scopes:
+              type: array
+              items: { type: string }
+        orgTier: { type: string }
+
+    PinCreate:
+      type: object
+      required: [amount_cents]
+      properties:
+        amount_cents:
+          type: integer
+          minimum: 1
+          description: The rand amount your customer pays, in cents (R1,850.00 = `185000`). Must be within your limits.
+        partner_ref:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Your own reference, such as an order id. Echoed in `deposit.*` webhooks.
+
+    Pin:
+      type: object
+      properties:
+        collection_id: { type: string, description: "Artery's id for the PIN, eight digits." }
+        pin: { type: string, description: The 20-digit Easypay number your customer pays. }
+        amount_cents: { type: integer, description: Rand amount in cents. }
+        currency: { type: string, enum: [ZAR] }
+        status: { type: string, enum: [UNPAID, PAID, EXPIRED, VOIDED] }
+        is_reusable: { type: boolean }
+        min_amount_cents: { type: [integer, "null"], description: Reusable PINs only. }
+        max_amount_cents: { type: [integer, "null"], description: Reusable PINs only. }
+        label: { type: [string, "null"], description: Reusable PINs only. }
+        total_collected_cents: { type: integer }
+        payment_count: { type: integer }
+        created_at: { type: string, format: date-time }
+        expires_at: { type: string, format: date-time }
+        paid_at: { type: [string, "null"], format: date-time }
+        partner_ref: { type: [string, "null"] }
+        rate_lock:
+          oneOf:
+            - $ref: "#/components/schemas/RateLock"
+            - type: "null"
+
+    RateLock:
+      type: object
+      description: The rate and fee locked for this PIN until it expires.
+      properties:
+        pair: { type: string, enum: [USD/ZAR] }
+        rate: { type: string, description: Rand per US dollar, 8 decimal places. }
+        locked_until: { type: string, format: date-time }
+        expected_usd_cents_gross: { type: integer, description: Rand amount at the locked rate, rounded down. }
+        expected_usd_cents_net: { type: integer, description: Gross minus fees; what you'll be credited. }
+        fee_lines:
+          type: array
+          items: { $ref: "#/components/schemas/FeeLine" }
+
+    FeeLine:
+      type: object
+      properties:
+        code: { type: string }
+        description: { type: string }
+        fee_type: { type: string }
+        percent: { type: number }
+        flat_fee_zar_cents: { type: integer }
+        amount_zar_cents: { type: integer }
+        amount_usd_cents: { type: integer }
+
+    Balance:
+      type: object
+      required: [organization_id, currency, available_balance_cents, pending_balance_cents, reserved_balance_cents, total_balance_cents]
+      properties:
+        organization_id: { type: string }
+        currency: { type: string, enum: [USD] }
+        available_balance_cents: { type: integer, description: Usable now; already net of Reserved. }
+        pending_balance_cents: { type: integer, description: Confirmed collections waiting to settle. }
+        reserved_balance_cents: { type: integer, description: Withdrawals instructed but not yet sent. }
+        total_balance_cents: { type: integer, description: Available + Pending + Reserved. }
+
+    Asset:
+      type: string
+      enum: [USDT, USDC]
+      description: Launch supports USDT only; the enabled pairs are in `routes` on `GET /funding/addresses`.
+    Network:
+      type: string
+      enum: [TRON, ETHEREUM, SOLANA, POLYGON, BASE]
+      description: Launch supports TRON only; the enabled pairs are in `routes` on `GET /funding/addresses`.
+
+    FundingAddressList:
+      type: object
+      properties:
+        addresses:
+          type: array
+          items: { $ref: "#/components/schemas/FundingAddress" }
+        routes:
+          type: array
+          description: Asset/network pairs enabled for funding.
+          items:
+            type: object
+            properties:
+              asset: { $ref: "#/components/schemas/Asset" }
+              network: { $ref: "#/components/schemas/Network" }
+              minimumDepositMinor: { type: integer, description: US cents. }
+
+    FundingAddress:
+      type: object
+      properties:
+        id: { type: string }
+        asset: { $ref: "#/components/schemas/Asset" }
+        network: { $ref: "#/components/schemas/Network" }
+        address: { type: string }
+        memo: { type: [string, "null"], description: Null for Tron. }
+        minimumDepositMinor: { type: integer, description: US cents. }
+        status: { type: string, enum: [ACTIVE] }
+        createdAt: { type: string, format: date-time }
+
+    FundingDeposit:
+      type: object
+      properties:
+        id: { type: string }
+        status: { type: string, enum: [DETECTED, CREDITED, UNMATCHED, REJECTED] }
+        reason: { type: [string, "null"], description: "Why it wasn't credited, for example `BELOW_MINIMUM`." }
+        asset: { $ref: "#/components/schemas/Asset" }
+        network: { type: [string, "null"], description: Null only when the network couldn't be determined. }
+        address: { type: string }
+        txHash: { type: string }
+        amount: { type: string, description: Asset units as a decimal string. }
+        amountUsdMinor: { type: integer, description: US cents at par, rounded down. }
+        confirmedAt: { type: string, format: date-time }
+        creditedAt: { type: [string, "null"], format: date-time }
+        resolved: { type: boolean }
+
+    FundingDepositList:
+      type: object
+      properties:
+        deposits:
+          type: array
+          items: { $ref: "#/components/schemas/FundingDeposit" }
+        nextCursor: { type: [string, "null"] }
+
+    DestinationStatus:
+      type: string
+      enum: [PENDING_REVIEW, COOLING_OFF, ACTIVE, REJECTED, REVOKED]
+      description: A wallet can receive withdrawals only when `ACTIVE`, after review and a cooling-off period.
+
+    Destination:
+      type: object
+      properties:
+        id: { type: string }
+        label: { type: string }
+        asset: { $ref: "#/components/schemas/Asset" }
+        network: { $ref: "#/components/schemas/Network" }
+        address: { type: string }
+        status: { $ref: "#/components/schemas/DestinationStatus" }
+        activatesAt: { type: [string, "null"], format: date-time, description: End of the cooling-off period, once approved. }
+        reviewNote: { type: [string, "null"] }
+        revokedAt: { type: [string, "null"], format: date-time }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    DestinationList:
+      type: object
+      properties:
+        destinations:
+          type: array
+          items: { $ref: "#/components/schemas/Destination" }
+
+    WithdrawalCreate:
+      type: object
+      required: [destinationId, amountMinor]
+      properties:
+        destinationId:
+          type: string
+          description: An `ACTIVE` wallet. It fixes the asset, network and address.
+        amountMinor:
+          type: integer
+          minimum: 1
+          description: What the wallet receives, in US cents. The fee is added on top.
+        reference:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Your own reference.
+
+    Withdrawal:
+      type: object
+      properties:
+        id: { type: string }
+        destinationId: { type: string }
+        asset: { $ref: "#/components/schemas/Asset" }
+        network: { $ref: "#/components/schemas/Network" }
+        address: { type: string, description: The wallet address at instruction time. }
+        amountMinor: { type: integer, description: What the wallet receives, in US cents. }
+        feeMinor: { type: integer, description: "Artery's withdrawal fee, in US cents." }
+        totalMinor: { type: integer, description: amountMinor + feeMinor; what was reserved from Available. }
+        reference: { type: [string, "null"] }
+        status:
+          type: string
+          enum: [INSTRUCTED, SUBMITTING, SUBMITTED, SENT, FAILED, STUCK]
+          description: "`STUCK` means the outcome is unknown and Artery's team is resolving it."
+        txHash: { type: [string, "null"] }
+        failureReason:
+          type: [string, "null"]
+          description: |
+            Set once FAILED or STUCK. One of `destination_not_active`, `destination_not_whitelisted`,
+            `insufficient_provider_liquidity`, `provider_rejected`, `provider_failed`,
+            `provider_failed_after_broadcast`, `outcome_unknown`, `dispatch_interrupted`,
+            `submitted_too_long`, `resolved_by_staff`, `unknown`.
+        instructedAt: { type: string, format: date-time }
+        submittedAt: { type: [string, "null"], format: date-time }
+        sentAt: { type: [string, "null"], format: date-time }
+        failedAt: { type: [string, "null"], format: date-time }
+
+    WithdrawalList:
+      type: object
+      properties:
+        withdrawals:
+          type: array
+          items: { $ref: "#/components/schemas/Withdrawal" }
+        nextCursor: { type: [string, "null"] }
+
+    EventBase:
+      type: object
+      required: [id, type, created_at]
+      properties:
+        id:
+          type: string
+          description: Unique per event. One endpoint never gets the same event twice, but de-duplicate on `id` anyway.
+        type: { type: string }
+        created_at: { type: string, format: date-time }
+
+    PinEvent:
+      allOf:
+        - $ref: "#/components/schemas/EventBase"
+        - type: object
+          properties:
+            data: { $ref: "#/components/schemas/Pin" }
+
+    PinPaidEvent:
+      allOf:
+        - $ref: "#/components/schemas/EventBase"
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                collection_id: { type: string }
+                pin: { type: string }
+                amount_cents: { type: integer }
+                currency: { type: string }
+                status: { type: string, enum: [PAID] }
+                paid_at: { type: string, format: date-time }
+
+    DepositConfirmedEvent:
+      allOf:
+        - $ref: "#/components/schemas/EventBase"
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                pin_id: { type: string, description: "Same as the PIN's `collection_id`." }
+                pin: { type: string }
+                partner_ref: { type: [string, "null"] }
+                status: { type: string, enum: [PAID] }
+                currency: { type: string }
+                zar_amount_minor: { type: integer }
+                usd_gross_minor: { type: integer }
+                usd_fee_minor: { type: integer }
+                usd_net_minor: { type: integer }
+                locked_buy_rate: { type: string }
+                settlement_schedule: { type: string }
+                settlement_due_date: { type: string, format: date }
+                confirmed_at: { type: string, format: date-time }
+
+    DepositExpiredEvent:
+      allOf:
+        - $ref: "#/components/schemas/EventBase"
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                pin_id: { type: string }
+                pin: { type: string }
+                partner_ref: { type: [string, "null"] }
+                status: { type: string, enum: [EXPIRED] }
+                currency: { type: string }
+                zar_amount_minor: { type: integer }
+                expires_at: { type: string, format: date-time }
+                expired_at: { type: string, format: date-time }
+
+    DepositSettledEvent:
+      allOf:
+        - $ref: "#/components/schemas/EventBase"
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                pin_id: { type: string }
+                pin: { type: string }
+                partner_ref: { type: [string, "null"] }
+                status: { type: string, enum: [SETTLED] }
+                currency: { type: string }
+                usd_net_minor: { type: integer }
+                settled_at: { type: string, format: date-time }
+                batch_id: { type: string }
+                journal_entry_id: { type: string }
+
+    FundingEvent:
+      allOf:
+        - $ref: "#/components/schemas/EventBase"
+        - type: object
+          properties:
+            data: { $ref: "#/components/schemas/FundingDeposit" }
+
+    DestinationEvent:
+      allOf:
+        - $ref: "#/components/schemas/EventBase"
+        - type: object
+          properties:
+            data: { $ref: "#/components/schemas/Destination" }
+
+    WithdrawalEvent:
+      allOf:
+        - $ref: "#/components/schemas/EventBase"
+        - type: object
+          properties:
+            data: { $ref: "#/components/schemas/Withdrawal" }

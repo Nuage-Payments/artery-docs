@@ -1,0 +1,54 @@
+---
+title: "API docs"
+description: "Collect in South Africa through one API: create Easypay PINs, track your balance, and fund and withdraw in stablecoin."
+---
+
+<Note>The Artery API is in draft and may change before launch. Build against the sandbox, and check back here for changes.</Note>
+
+The Artery API lets your platform collect rand from customers in South Africa and receive US dollars. You create a PIN for each payment, your customer pays it through Easypay, and the net amount is credited to your Artery balance.
+
+## Start here
+
+<CardGroup cols={2}>
+  <Card title="Create a sandbox account" icon="rocket" href="https://dashboard.artery.money/register">
+    Get test keys in a couple of minutes. No approval needed.
+  </Card>
+  <Card title="Authentication" icon="key" href="/api-reference/authentication">
+    API keys, scopes and the IP allowlist.
+  </Card>
+  <Card title="Conventions" icon="book" href="/api-reference/conventions">
+    Amounts, ids, paging and retries.
+  </Card>
+  <Card title="Webhooks" icon="bell" href="/api-reference/webhooks">
+    Events Artery sends as money moves.
+  </Card>
+</CardGroup>
+
+## Base URL
+
+```
+https://api.artery.money/api/v1/artery/b2b
+```
+
+## Endpoints
+
+| Endpoint | What it does |
+|---|---|
+| `GET /whoami` | [Check your API key](/api-reference/account/check-your-api-key) and organization. |
+| `POST /pins` | [Create a PIN](/api-reference/pins/create-a-pin) for an amount in rand. |
+| `GET /pins/{collection_id}` | [Get a PIN](/api-reference/pins/get-a-pin) and its status. |
+| `GET /balance` | [Your balance](/api-reference/balance/get-your-balance) in US cents. |
+| `GET /funding/addresses` | [Your stablecoin deposit addresses](/api-reference/funding/list-your-deposit-addresses). |
+| `GET /funding/deposits` | [Stablecoin deposits](/api-reference/funding/list-your-stablecoin-deposits) you've made. |
+| `GET /destinations` | [Your withdrawal wallets](/api-reference/withdrawals/list-withdrawal-wallets). |
+| `POST /withdrawals` | [Withdraw to a wallet](/api-reference/withdrawals/withdraw-to-a-wallet). |
+| `GET /withdrawals` · `GET /withdrawals/{id}` | [List](/api-reference/withdrawals/list-withdrawals) or [get](/api-reference/withdrawals/get-a-withdrawal) withdrawals. |
+
+Payouts to your customers are [coming soon](/knowledge-base/payouts).
+
+## A collection, end to end
+
+1. `POST /pins` with the amount in rand cents and your own `partner_ref`. You get the 20-digit PIN, its expiry and the locked rate.
+2. Your customer pays the PIN through Easypay.
+3. You receive `deposit.confirmed`. The net amount is in Pending, with its settlement due date.
+4. On the due date you receive `deposit.settled`. The amount is in Available.
