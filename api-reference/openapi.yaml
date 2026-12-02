@@ -74,7 +74,7 @@ paths:
               partner_ref: "ORD-88421"
       responses:
         "201":
-          description: The PIN was created and is unpaid.
+          description: The PIN was created and is unpaid. Fee values in the example are illustrative only; your fee is set in your agreement with Artery.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Pin" }
@@ -99,15 +99,15 @@ paths:
                   rate: "16.69210000"
                   locked_until: "2026-09-17T09:12:00.000Z"
                   expected_usd_cents_gross: 11083
-                  expected_usd_cents_net: 10695
+                  expected_usd_cents_net: 10973
                   fee_lines:
-                    - code: billpay_deposit
-                      description: Easypay PIN deposit
+                    - code: easypay_pin
+                      description: Easypay PIN collection
                       fee_type: PERCENTAGE
-                      percent: 3.5
+                      percent: 1.0
                       flat_fee_zar_cents: 0
-                      amount_zar_cents: 6475
-                      amount_usd_cents: 388
+                      amount_zar_cents: 1850
+                      amount_usd_cents: 110
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
