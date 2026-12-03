@@ -160,8 +160,6 @@
             "openapi": "api-reference/openapi.yaml",
             "pages": [
               "api-reference/webhooks",
-              "webhook pin.created",
-              "webhook pin.paid",
               "webhook deposit.confirmed",
               "webhook deposit.expired",
               "webhook deposit.settled",
