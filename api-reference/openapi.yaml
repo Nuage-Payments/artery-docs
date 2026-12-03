@@ -298,26 +298,6 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
 
 webhooks:
-  pin.created:
-    post:
-      summary: PIN created
-      description: Event `pin.created`. A PIN was created. `data` is the PIN.
-      requestBody:
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/PinEvent" }
-      responses:
-        "200": { description: Acknowledge with any 2xx. }
-  pin.paid:
-    post:
-      summary: PIN paid
-      description: Event `pin.paid`. Easypay reported the PIN paid. Use `deposit.confirmed` for the booked amounts.
-      requestBody:
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/PinPaidEvent" }
-      responses:
-        "200": { description: Acknowledge with any 2xx. }
   deposit.confirmed:
     post:
       summary: Deposit confirmed
