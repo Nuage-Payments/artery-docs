@@ -5,7 +5,7 @@ description: "How a collection moves from an Easypay PIN to dollars in your Avai
 
 <iframe
   className="w-full aspect-video rounded-xl"
-  src="https://www.youtube-nocookie.com/embed/BdBGDgz6tMU?rel=0"
+  src="https://www.youtube-nocookie.com/embed/Y6itwLsuH30?rel=0"
   title="How collections work"
   allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
   allowFullScreen
@@ -22,7 +22,7 @@ A **collection** is rand paid by one of your end users, credited to you in US do
     The rate is **locked the moment the PIN is issued**, so the dollars you'll receive are fixed before your end user pays.
   </Step>
   <Step title="Your end user pays">
-    Your end user pays the PIN through Easypay: in their banking app, or by card or cash at the till of a participating retailer.
+    Your end user pays the PIN through Lesaka EasyPay: in their banking app, or by card or cash at the till of a participating retailer. See [Ways to pay a PIN](#ways-to-pay-a-pin).
   </Step>
   <Step title="Easypay confirms the payment">
     The net amount (after fees) lands in your **Pending** balance, and the collection is stamped with the date it's due to settle. Artery sends you a `deposit.confirmed` webhook.
@@ -33,6 +33,29 @@ A **collection** is rand paid by one of your end users, credited to you in US do
 </Steps>
 
 Only your **Available** balance can be withdrawn. Pending can't, until it settles.
+
+## Ways to pay a PIN
+
+Your end user can pay a PIN in three ways. Whichever they choose, they pay the **exact amount** of the PIN, and the collection reaches you the same way.
+
+<Tabs>
+  <Tab title="Banking app">
+    1. In their banking app, they open **Pay bills** and choose **Lesaka EasyPay**.
+    2. They enter the **PIN as the reference number**.
+    3. The app shows **Artery South Africa (Pty) Ltd** as the biller, with the amount of the PIN.
+    4. They confirm, and their bank shows the payment as successful.
+
+    Menu names differ slightly between banks.
+  </Tab>
+  <Tab title="Cash at a till">
+    At the till of a participating retailer, they ask to pay an **EasyPay** bill, give the cashier the PIN, and pay the amount in cash. They keep the till slip as proof of payment.
+  </Tab>
+  <Tab title="Card at a till">
+    The same as cash, but they pay with a debit or credit card (Visa or Mastercard) at the till.
+  </Tab>
+</Tabs>
+
+<Tip>Tell your end users that the payment goes to **Artery South Africa (Pty) Ltd**. It's the name their bank or the till shows, and knowing it in advance stops them abandoning the payment.</Tip>
 
 ## Unpaid PINs
 
