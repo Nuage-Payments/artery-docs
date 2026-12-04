@@ -260,6 +260,21 @@ paths:
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
+        "404":
+          description: "`DESTINATION_NOT_FOUND`: no wallet with that id on your account."
+        "422":
+          description: |
+            Refused before anything is reserved. `code` is one of `DESTINATION_NOT_ACTIVE`,
+            `CUSTODY_WITHDRAWAL_ROUTE_DISABLED`, `WITHDRAWAL_AMOUNT_OUT_OF_RANGE`,
+            `WITHDRAWAL_LIMIT_PER_TRANSACTION_EXCEEDED`, `WITHDRAWAL_LIMIT_24H_EXCEEDED` or
+            `INSUFFICIENT_AVAILABLE_BALANCE`. See the Errors page.
+          content:
+            application/json:
+              example:
+                code: WITHDRAWAL_LIMIT_24H_EXCEEDED
+                message: This withdrawal would take you over your 24-hour limit.
+        "503":
+          description: "`CUSTODY_DEPEG_BREAKER_ACTIVE`: withdrawals are paused while USDT is more than 2% away from $1."
     get:
       tags: [Withdrawals]
       operationId: listWithdrawals
