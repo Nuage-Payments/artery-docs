@@ -1,0 +1,102 @@
+---
+title: "Glossary"
+description: "The words Artery uses, what each one means, and what it's called in the API."
+---
+
+Artery uses a small set of words, and always in the same sense, across the dashboard, these docs, statements and the API. Where the API uses a different name, it's shown in the last column.
+
+## People and accounts
+
+| Term | What it means | In the API |
+|---|---|---|
+| **Artery** | The service that collects rand for you in South Africa and credits you in US dollars. | |
+| **Partner** | A business that uses Artery, under a signed agreement. If you're reading this as a client of Artery, you're a partner. | `organization` |
+| **Customer** | One of your own customers, who pays you through Artery. Artery doesn't open accounts for your customers: they only pay a PIN. | |
+| **Artery South Africa (Pty) Ltd** | The name your customers see as the biller when they pay a PIN. | |
+| **Owner** | The person who signed your company up. The Owner requests production access and is the only one who can create live API keys, edit the IP allowlist, propose withdrawal wallets and withdraw. Account changes must come from the Owner's email address. | |
+| **Member** | Anyone else on your account. Members see everything and can use sandbox keys, but can't move money or change keys. | |
+| **Plan** | Starter, Growth or Enterprise. Your plan sets your withdrawal limits and your API rate limit. Every partner starts on Starter. See [Plan](/knowledge-base/settings-and-logs#plan). | `tier` |
+
+## Getting live
+
+| Term | What it means | In the API |
+|---|---|---|
+| **Sandbox** | A test account with simulated money. Anyone can open one, with no documents. | `SANDBOX` |
+| **Live** | Your real account, which moves real money. It opens once your KYB is approved and your agreement is signed. | `LIVE` |
+| **Production access** | What the Owner requests to move from the sandbox to a live account. See [Go live](/knowledge-base/go-live). | |
+| **KYB** | "Know your business": the checks Artery runs on your company, its directors and anyone owning 25% or more, before you go live. | `kybStatus` |
+| **Second factor** | The six-digit code you enter at sign-in, and again before sensitive actions such as creating a key or withdrawing. | |
+| **Lock / Hold** | After five rejected codes, sign-in is **locked** for 15 minutes. After three locks in 24 hours, the account is **held** until Artery releases it. See [Sign-in and lockouts](/knowledge-base/sign-in-and-lockouts). | |
+
+## Collections
+
+| Term | What it means | In the API |
+|---|---|---|
+| **Collection** | Rand paid by one of your customers, credited to you in US dollars. This is Artery's core service. | `deposit.*` webhooks |
+| **PIN** | The 20-digit number your customer pays through Lesaka EasyPay, for a set amount in rand. You create one for each payment you expect. An unpaid PIN expires after 24 hours. | `pin` |
+| **Lesaka EasyPay** | The payment network your customers use to pay a PIN: in their banking app, or by cash or card at a retailer's till. See [Ways to pay a PIN](/knowledge-base/how-collections-work#ways-to-pay-a-pin). | |
+| **Rail** | A way money reaches Artery, such as Easypay. A collection is the same thing whichever rail it arrives on. | |
+| **Rate lock** | The rand-to-dollar rate and the fee, fixed when a PIN is created, so you know what you'll receive before your customer pays. | `rate_lock` |
+| **Fee chain** | How one collection's rand became your dollars: rand received, locked rate, fee, net amount credited. | `fee_lines` |
+
+<Note>In the API, collection webhooks are named `deposit.*` (for example `deposit.settled`). They're about collections, not stablecoin deposits. Stablecoin deposits are covered under **Funding**.</Note>
+
+## Your balance
+
+| Term | What it means | In the API |
+|---|---|---|
+| **Total balance** | Everything that's yours at Artery, in US dollars: Available + Pending + Reserved. | `total_balance_cents` |
+| **Available** | Money you can use today, for example to withdraw. | `available_balance_cents` |
+| **Pending settlement** | Collections that have been paid and credited, waiting for their settlement date. | `pending_balance_cents` |
+| **Reserved** | Withdrawals you've instructed that haven't been sent yet, including their fee. | `reserved_balance_cents` |
+
+## Settlement
+
+| Term | What it means | In the API |
+|---|---|---|
+| **Settlement** | When a paid collection moves from Pending into Available. | `deposit.settled` |
+| **Settlement schedule** | How often you settle (daily or weekly) and how many business days after payment. Set when you go live. See [Settlement timing](/knowledge-base/settlement-timing). | `settlement_schedule` |
+| **Settlement due date** | The date a collection will settle, stamped when it's paid. It never moves later. | |
+| **Settlement batch** | One run of settlement, which moves a group of collections into Available together. Every statement line shows its batch. | `batch_id` |
+| **On hold** | A single collection Artery is checking. Settlement skips it until it's released. | |
+
+## Funding
+
+| Term | What it means | In the API |
+|---|---|---|
+| **Funding** | Topping up your Available balance by sending USDT to Artery. It's optional: if you only collect, you don't need it. See [Funding with stablecoin](/knowledge-base/funding-with-stablecoin). | `/funding` |
+| **Stablecoin deposit** | One USDT transfer you sent to your deposit address. | `/funding/deposits` |
+| **USDT** | A US-dollar stablecoin. Artery converts it 1:1: 1 USDT = $1.00. | `USDT` |
+| **Network** | The blockchain a stablecoin moves on. Artery accepts USDT on Tron, Solana and Ethereum. The same coin on another network is a different thing, and is lost if sent to Artery. | `TRON`, `SOLANA`, `ETHEREUM` |
+| **Deposit address** | Your own permanent address for receiving USDT, one per network. Available once your KYB is approved. | `/funding/addresses` |
+| **Treasury partner** | The company that holds the stablecoin on Artery's behalf and creates your deposit addresses. | |
+
+## Withdrawals
+
+| Term | What it means | In the API |
+|---|---|---|
+| **Withdrawal** | Sending part of your Available balance, in USDT, to one of your own approved wallets. The Owner can withdraw from the dashboard or through the API. See [Withdrawal wallets](/knowledge-base/withdrawal-wallets). | `/withdrawals` |
+| **Withdrawal wallet** | A stablecoin address of yours that Artery has approved to receive withdrawals. The Owner proposes it in the dashboard; it can't be added over the API. | `destination` |
+| **Pending review → Cooling off → Active** | A new wallet's stages: Artery reviews it, then it cools off for 24 hours, then it can receive withdrawals. | `status` |
+| **Withdrawal fee** | Covers the network cost of sending. It's added on top: the amount you choose is what the wallet receives. | `feeMinor` |
+| **Payout** | *Coming soon.* Sending rand to recipients in South Africa, through the API. Not the same as a withdrawal, which goes in USDT to your own wallet. See [Payouts](/knowledge-base/payouts). | |
+
+## Integration
+
+| Term | What it means | In the API |
+|---|---|---|
+| **API key** | The credential your systems use to call Artery. A **read key** fetches data; a **write key** can also create PINs; a **withdrawal key** has the `withdrawals:write` scope and can send money out. See [Manage API keys](/knowledge-base/manage-api-keys). | `art_live_…`, `art_test_…` |
+| **IP allowlist** | The addresses a write or withdrawal key will accept requests from. | |
+| **Webhook** | A message Artery sends to your server when something happens, such as a collection being paid. See [Webhooks](/api-reference/webhooks). | |
+| **Transaction id** | Artery's id for one record. It starts with its type: `col_` for a collection, `dep_` for a stablecoin deposit, `wdr_` for a withdrawal. | `collection_id`, `id` |
+| **Your reference** | Your own id for a PIN or a withdrawal. Artery echoes it in webhooks, transactions and statements. | `partner_ref`, `reference` |
+| **Idempotency key** | A unique value you send with a request so that retrying it never creates a second one. | `Idempotency-Key` |
+
+## Records
+
+| Term | What it means |
+|---|---|
+| **Transactions** | Every movement on your account in one list: collections, stablecoin deposits and withdrawals. See [Finding a transaction](/knowledge-base/finding-a-transaction). |
+| **Statement** | A daily summary of your account, emailed to your statement recipients: opening balance + credits − debits = closing balance. See [Statements](/knowledge-base/statements). |
+| **Statement recipient** | An email address that receives your daily statement. |
+| **Logs** | A permanent record of every sign-in, key, wallet, withdrawal and people change on your account, kept for seven years. See [Settings and logs](/knowledge-base/settings-and-logs#logs). |
