@@ -44,6 +44,7 @@
             "group": "Getting started",
             "pages": [
               "knowledge-base/index",
+              "knowledge-base/glossary",
               "knowledge-base/create-sandbox-account",
               "knowledge-base/go-live",
               "knowledge-base/sign-in-and-lockouts",
