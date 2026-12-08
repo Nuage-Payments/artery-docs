@@ -11,7 +11,7 @@ description: "How a collection moves from an Easypay PIN to dollars in your Avai
   allowFullScreen
 ></iframe>
 
-A **collection** is rand paid by one of your end users, credited to you in US dollars.
+A **collection** is rand paid by one of your customers, credited to you in US dollars.
 
 ## From PIN to Available
 
@@ -19,10 +19,10 @@ A **collection** is rand paid by one of your end users, credited to you in US do
   <Step title="You request a PIN">
     Your app asks the Artery API for a PIN for one amount, with your own reference for the payment. The collection appears in **Transactions** as **Awaiting payment**.
 
-    The rate is **locked the moment the PIN is issued**, so the dollars you'll receive are fixed before your end user pays.
+    The rate is **locked the moment the PIN is issued**, so the dollars you'll receive are fixed before your customer pays.
   </Step>
-  <Step title="Your end user pays">
-    Your end user pays the PIN through Lesaka EasyPay: in their banking app, or by card or cash at the till of a participating retailer. See [Ways to pay a PIN](#ways-to-pay-a-pin).
+  <Step title="Your customer pays">
+    Your customer pays the PIN through Lesaka EasyPay: in their banking app, or by card or cash at the till of a participating retailer. See [Ways to pay a PIN](#ways-to-pay-a-pin).
   </Step>
   <Step title="Easypay confirms the payment">
     The net amount (after fees) lands in your **Pending** balance, and the collection is stamped with the date it's due to settle. Artery sends you a `deposit.confirmed` webhook.
@@ -36,7 +36,7 @@ Only your **Available** balance can be withdrawn. Pending can't, until it settle
 
 ## Ways to pay a PIN
 
-Your end user can pay a PIN in three ways. Whichever they choose, they pay the **exact amount** of the PIN, and the collection reaches you the same way.
+Your customer can pay a PIN in three ways. Whichever they choose, they pay the **exact amount** of the PIN, and the collection reaches you the same way.
 
 <Tabs>
   <Tab title="Banking app">
@@ -55,7 +55,7 @@ Your end user can pay a PIN in three ways. Whichever they choose, they pay the *
   </Tab>
 </Tabs>
 
-<Tip>Tell your end users that the payment goes to **Artery South Africa (Pty) Ltd**. It's the name their bank or the till shows, and knowing it in advance stops them abandoning the payment.</Tip>
+<Tip>Tell your customers that the payment goes to **Artery South Africa (Pty) Ltd**. It's the name their bank or the till shows, and knowing it in advance stops them abandoning the payment.</Tip>
 
 ## Unpaid PINs
 
@@ -63,7 +63,7 @@ An unpaid PIN **expires after 24 hours** and shows as **Failed**. The rate lock 
 
 ## Limits
 
-Each collection has a maximum amount. A request over it is refused with `AMOUNT_EXCEEDS_LIMIT`, and no PIN is created. Your limits are shown under **Settings → Limits**.
+Each collection has a maximum amount. A request over it is refused with `AMOUNT_EXCEEDS_LIMIT`, and no PIN is created. Your limits are shown in **Settings**.
 
 ## Testing in the sandbox
 

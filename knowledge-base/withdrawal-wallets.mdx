@@ -1,34 +1,61 @@
 ---
 title: "Withdrawal wallets"
-description: "Add a stablecoin wallet, how Artery approves it, and how to withdraw your Available balance."
+description: "Propose a stablecoin wallet, how Artery approves it, and how to withdraw your Available balance from the dashboard or the API."
 ---
 
-You withdraw your **Available** balance in **USDT on Tron**, to a wallet Artery has approved.
+You withdraw your **Available** balance in **USDT on Tron, Solana or Ethereum**, to a wallet Artery has approved. Each wallet carries its network.
 
-You add and remove wallets **in the dashboard**. Withdrawals themselves are made **through the API**. Keeping wallet changes out of the API means a leaked API key can never send your money to a new address.
+## Who can do what
+
+| | Owner | Member |
+|---|---|---|
+| Propose a wallet | Yes, in the dashboard | No |
+| Remove a wallet | Yes, in the dashboard or the API | No |
+| Withdraw from the dashboard | Yes | No |
+| Withdraw through the API | With a key that has the `withdrawals:write` scope | No |
+| See wallets and withdrawals | Yes | Yes |
+
+**Wallets are proposed in the dashboard only, by the Owner, never over the API.** Keeping new wallets out of the API means a leaked API key can never send your money to a new address. Removing a wallet is never restricted: you can do it in the dashboard or the API, and it takes effect at once.
 
 ## Add a wallet
 
 <Steps>
   <Step title="Propose it in the dashboard">
-    Enter a label, the asset, the network and the address. The address format is checked for the network you choose. The wallet starts as **Pending review**.
+    The Owner opens **Withdrawals** and adds a wallet: a label, the asset, the network and the address. The address format is checked for the network you choose. The wallet starts as **Pending review**.
   </Step>
   <Step title="Artery reviews it">
     Artery's team confirms with you, through a second channel, that you made the request, checks that the wallet belongs to your company, and registers it with our treasury partner. Then it approves or rejects the wallet, with a note.
   </Step>
   <Step title="Cooling-off">
-    An approved wallet enters a short **cooling-off** period before it can be used. Its end time is shown on the wallet.
+    An approved wallet is **Cooling off for 24 hours** before its first withdrawal. Its end time is shown on the wallet.
   </Step>
   <Step title="Active">
     The wallet becomes **Active** and can receive withdrawals. You receive a `withdrawal_destination.activated` webhook.
   </Step>
 </Steps>
 
-You can remove a wallet in the dashboard at any time. Removal takes effect at once, and you receive `withdrawal_destination.revoked`. Your code can list your wallets and their status with `GET /destinations`.
+You can remove a wallet at any time, in the dashboard or with `DELETE /destinations/{id}`. Removal takes effect at once, and you receive `withdrawal_destination.revoked`. Your code can list your wallets and their status with `GET /destinations`.
 
 ## Withdraw
 
+You can withdraw from the dashboard or through the API. Both go only to an **Active** wallet, and carry the same fee, limits and checks.
+
+### From the dashboard
+
+<Steps>
+  <Step title="Fill in the form">
+    The Owner opens **Withdrawals**, clicks **Withdraw**, and picks an active wallet and the amount. Wallets can't be added or changed from this form.
+  </Step>
+  <Step title="Confirm">
+    Review the summary, with the fee and the total, then enter a fresh code from your second factor.
+  </Step>
+</Steps>
+
+### Through the API
+
 Send `POST /withdrawals` with the wallet's id and the amount.
+
+### How a withdrawal works
 
 - **The amount is what the wallet receives**, in US cents. Artery's withdrawal fee, which covers the network cost, is **added on top**.
 - The amount plus the fee is moved to **Reserved** immediately, and leaves your balance when sent.
@@ -45,9 +72,9 @@ See [Withdraw to a wallet](/api-reference/withdrawals/withdraw-to-a-wallet) in t
 Each withdrawal has to fit within:
 
 - the **minimum and maximum per withdrawal** for the network;
-- your **limit per withdrawal** and your **limit per 24 hours**, which depend on your plan with Artery.
+- your **limit per withdrawal** and your **limit per 24 hours**, which come from your plan.
 
-Your limits are agreed with Artery. To change them, contact support@artery.money.
+Your plan is shown in **Settings**. To change it, the Owner asks in writing. See [Plan](/knowledge-base/settings-and-logs#plan).
 
 ## Why a withdrawal can be refused
 
@@ -57,7 +84,7 @@ A refused withdrawal is never created and nothing is reserved. The response says
 |---|---|
 | `DESTINATION_NOT_ACTIVE` | The wallet is still pending review or cooling off, or was removed. Wait, or use another wallet. |
 | `WITHDRAWAL_AMOUNT_OUT_OF_RANGE` | The amount is below the network's minimum or above its maximum. |
-| `WITHDRAWAL_LIMIT_PER_TRANSACTION_EXCEEDED` | The amount is above your limit per withdrawal. Split it, or ask us about your limits. |
+| `WITHDRAWAL_LIMIT_PER_TRANSACTION_EXCEEDED` | The amount is above your limit per withdrawal. Split it, or ask to change your plan. |
 | `WITHDRAWAL_LIMIT_24H_EXCEEDED` | It would take you over your 24-hour limit. Try again later. |
 | `INSUFFICIENT_AVAILABLE_BALANCE` | Available doesn't cover the amount plus the fee. |
 | `CUSTODY_WITHDRAWAL_ROUTE_DISABLED` | Withdrawals on this network are switched off for now. |
@@ -65,4 +92,4 @@ A refused withdrawal is never created and nothing is reserved. The response says
 
 Withdrawals can also be paused for your account or for everyone; the response says so. See [Errors](/api-reference/errors) for the full list.
 
-<Warning>Withdrawals need an API key with the `withdrawals:write` scope, which has to be granted on purpose, and that key only works from the IP addresses on its allowlist. See [Manage API keys](/knowledge-base/manage-api-keys).</Warning>
+<Warning>Withdrawals through the API need an API key with the `withdrawals:write` scope, which has to be granted on purpose, and that key only works from the IP addresses on its allowlist. See [Manage API keys](/knowledge-base/manage-api-keys).</Warning>

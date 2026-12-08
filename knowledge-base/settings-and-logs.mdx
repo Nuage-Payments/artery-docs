@@ -1,6 +1,6 @@
 ---
 title: "Settings and logs"
-description: "Your company record, second factor, limits, active sessions and the activity log."
+description: "Your company record, people, plan, second factor, active sessions and the activity log."
 ---
 
 <iframe
@@ -19,15 +19,31 @@ description: "Your company record, second factor, limits, active sessions and th
 
 Your company record is **read-only**. Each row shows its value and where it comes from: either your verified KYB, or configuration Artery sets up.
 
-To change something, such as your settlement schedule or who receives your statements, reply to your onboarding email thread, quoting your partner ID. Artery makes the change, and it's logged.
+To change something, such as your settlement schedule or who receives your statements, the **Owner emails [support@artery.money](mailto:support@artery.money) from the Owner's address**. Artery makes the change, and it's logged.
+
+### People
+
+Your account has one **Owner** and any number of **Members**.
+
+| | Owner | Member |
+|---|---|---|
+| See balances, transactions, withdrawals and logs | Yes | Yes |
+| Use sandbox API keys | Yes | Yes |
+| Create, rotate or revoke live API keys, and edit the IP allowlist | Yes | No |
+| Propose withdrawal wallets | Yes | No |
+| Withdraw | Yes | No |
+
+You can't add or remove people yourself. Artery adds or removes people, resets a second factor, or makes someone else the Owner, at the **Owner's written request** from the Owner's address. Each change is logged.
+
+### Plan
+
+Your limits come from your **plan**: Starter, Growth or Enterprise. Your plan sets your withdrawal limits, per withdrawal and per 24 hours, and your API rate limit. Anything over a limit is refused, and nothing is created.
+
+Every partner starts on **Starter**. To change your plan, the Owner asks in writing, and the new plan has to match your signed agreement. Higher limits apply at once; lower limits take **30 days' notice**.
 
 ### Second factor
 
 Your second factor is shown here. If you lose it, ask Artery to reset it.
-
-### Limits
-
-Limits shows the caps on a single collection and on withdrawals. Anything over a limit is refused, and nothing is created.
 
 ### Active sessions
 
@@ -35,8 +51,8 @@ This lists every browser signed in as you. If you see one you don't recognise, s
 
 ## Logs
 
-Logs records everything that could move money or reach it: sign-ins and locks, keys created or revoked, allowlist changes, withdrawal wallets and withdrawals.
+Logs records everything that could move money or reach it: sign-ins and locks, keys created or revoked, allowlist changes, withdrawal wallets and withdrawals. It also shows every change Artery makes to your people and Owner: who was added, removed or made Owner, and when.
 
-Filter by **Keys**, **Money** or **Sign-in**. Each entry shows when it happened, what happened, who did it (you, an API key or Artery) and where from.
+Filter by **Keys**, **Money** or **Sign-in**. Each entry shows when it happened, what happened, who did it (a person on your account, an API key or Artery) and where from.
 
 Logs are kept for **seven years**, and nothing in them can be edited.

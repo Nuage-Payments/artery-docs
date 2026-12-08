@@ -25,7 +25,15 @@ Where a value doesn't exist, you'll see a dash, never a zero.
 
 ## Find one record
 
-Search by **PIN**, **transaction id**, or your customer's **Artery id**.
+Search by **PIN**, **transaction id**, or **your own reference**.
+
+Transaction ids start with their type:
+
+| Prefix | Type |
+|---|---|
+| `col_` | A collection, whichever way it was paid |
+| `dep_` | A USDT deposit |
+| `wdr_` | A withdrawal |
 
 If nothing matches, Artery shows exactly what it searched for, and **Clear all filters** resets everything in one click.
 

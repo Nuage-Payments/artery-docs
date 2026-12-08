@@ -13,6 +13,8 @@ description: "Create, rotate and revoke read and write keys, and manage the IP a
 
 API keys connect your systems to Artery. You manage them under **API keys** in your dashboard.
 
+**Only the Owner** creates, rotates or revokes live keys, and edits the IP allowlist. Members can use sandbox keys.
+
 ## Read keys and write keys
 
 | Key | What it can do |
@@ -21,18 +23,23 @@ API keys connect your systems to Artery. You manage them under **API keys** in y
 | **Write key** | Everything a read key can, plus create PINs. |
 | **Withdrawal key** | A key with the `withdrawals:write` scope, granted on purpose. It can send money out, so it must have an IP allowlist. |
 
+Payouts appear in the list of permissions but **aren't active yet**. See [Payouts](/knowledge-base/payouts).
+
 Use the **Sandbox / Live** switch at the top of the page to manage each set of keys.
 
 ## Create a write key
 
 <Steps>
-  <Step title="Start">
-    Click **New write key** and confirm with a fresh code from your second factor. Creating or revoking a key always asks for one.
+  <Step title="Set it up">
+    Click **New write key**, then choose its type, a label and its permissions.
+  </Step>
+  <Step title="Confirm with a code">
+    On the next step, review the key's settings and enter a fresh code from your second factor. Creating or revoking a key always asks for one.
   </Step>
   <Step title="Copy and store it">
     Your new key is shown **once**. Copy it and store it safely now. Artery can't show it again, and there's no way to recover it.
   </Step>
-  <Step title="Confirm">
+  <Step title="Finish">
     Tick **I have stored this key somewhere safe**, then click **Done**.
   </Step>
 </Steps>

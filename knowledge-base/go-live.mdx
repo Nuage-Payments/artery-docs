@@ -11,7 +11,9 @@ description: "Move from sandbox to a live account: two-factor sign-in, KYB check
   allowFullScreen
 ></iframe>
 
-When your integration works in the sandbox, you're ready to request production access. Going live needs three things: a second factor for sign-in, KYB checks on your company, and a signed agreement.
+When your integration works in the sandbox, you're ready to request production access. The person who signed up is your account's **Owner**, and the Owner makes the request. Going live needs a second factor for sign-in, KYB checks on your company, and a signed agreement.
+
+<Info>Until your KYB is approved, your account is **sandbox only**: no live API keys, no live deposit addresses, no withdrawal wallets and no withdrawals.</Info>
 
 ## Request production access
 
@@ -31,7 +33,7 @@ When your integration works in the sandbox, you're ready to request production a
 
 ## KYB and your agreement
 
-You're given a **named contact** and a **reference**. Your contact emails you for company documents and director identity checks, then sends the agreement for signature once those pass.
+You're given a **named contact** and a **reference**. Your contact emails you for company documents and identity checks, then sends the agreement for signature once those pass. **Every director, and anyone who owns 25% or more** of your company, is verified.
 
 The documents we ask for are:
 
@@ -48,8 +50,15 @@ If your company is a money transmitter or payment service provider, we also ask 
 
 <Tip>There's no need to request twice. It won't move the request any faster.</Tip>
 
+## Before approval
+
+Approval also needs two things set on your account:
+
+- your **settlement schedule**;
+- at least one **statement recipient**.
+
 ## Once you're approved
 
-Artery issues your **live account and live API keys** straight away. From then on, you sign in with your second factor.
+Your **live account** opens straight away. The Owner can then create live API keys, request deposit addresses and propose withdrawal wallets. From then on, you sign in with your second factor.
 
 If you ever lose your second factor, Artery can reset it for you. The reset is recorded in your account's audit log. See [Sign-in and lockouts](/knowledge-base/sign-in-and-lockouts).
