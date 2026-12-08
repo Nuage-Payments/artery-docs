@@ -25,7 +25,17 @@ PIN and balance responses use `snake_case` (`collection_id`, `partner_ref`). Fun
 
 ## Ids
 
-- A PIN has an eight-digit `collection_id` (Artery's id) and a 20-digit `pin` (what your customer pays).
+Every record's id starts with its type:
+
+| Prefix | Record |
+|---|---|
+| `col_` | A collection, whichever rail it arrives on |
+| `dep_` | A USDT deposit |
+| `wdr_` | A withdrawal |
+
+The dashboard, CSV exports, statements and webhooks show the same ids the API returns.
+
+- A PIN has a `collection_id` (Artery's id, `col_…`) and a 20-digit `pin` (what your customer pays). The PIN number is never the id.
 - Put your own id in `partner_ref` (PINs) or `reference` (withdrawals). It's echoed in webhooks and statements.
 
 ## Time

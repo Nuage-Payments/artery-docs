@@ -79,7 +79,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Pin" }
               example:
-                collection_id: "00000123"
+                collection_id: "col_00000123"
                 pin: "95974010123456789012"
                 amount_cents: 185000
                 currency: ZAR
@@ -122,7 +122,7 @@ paths:
         - name: collection_id
           in: path
           required: true
-          description: The PIN's `collection_id`, for example `00000123`.
+          description: The PIN's `collection_id`, for example `col_00000123`.
           schema: { type: string }
       responses:
         "200":
@@ -198,8 +198,8 @@ paths:
       operationId: listDestinations
       summary: List withdrawal wallets
       description: |
-        Returns your withdrawal wallets. Wallets are proposed and removed in the dashboard, never over
-        the API, so a leaked key can't redirect funds. Also served at `/withdrawal-destinations`.
+        Returns your withdrawal wallets. Wallets are proposed in the dashboard only, by the account's
+        Owner, never over the API, so a leaked key can't redirect funds. Also served at `/withdrawal-destinations`.
         Needs `destinations:read` (or a read key).
       parameters:
         - name: status
@@ -229,8 +229,10 @@ paths:
         withdrawal fee is added on top, and `amountMinor + feeMinor` is reserved from Available
         straight away.
 
+        The amount must fit your plan's limits per withdrawal and per 24 hours.
+
         Needs the `withdrawals:write` scope, which a generic write key doesn't include, and the key
-        must have an IP allowlist.
+        must have an IP allowlist. The account's Owner can also withdraw from the dashboard.
       parameters:
         - name: Idempotency-Key
           in: header
@@ -477,7 +479,7 @@ components:
             id: { type: string }
             name: { type: string }
             slug: { type: string }
-            tier: { type: string, enum: [SANDBOX, STARTER, GROWTH, ENTERPRISE] }
+            tier: { type: string, enum: [SANDBOX, STARTER, GROWTH, ENTERPRISE], description: "Your plan. It sets your withdrawal limits and API rate limit." }
             kybStatus: { type: string }
         apiKey:
           type: object
@@ -508,7 +510,7 @@ components:
     Pin:
       type: object
       properties:
-        collection_id: { type: string, description: "Artery's id for the PIN, eight digits." }
+        collection_id: { type: string, description: "Artery's id for the collection, starting `col_`, whatever the rail. The Easypay PIN number is in `pin`, never the id." }
         pin: { type: string, description: The 20-digit Easypay number your customer pays. }
         amount_cents: { type: integer, description: Rand amount in cents. }
         currency: { type: string, enum: [ZAR] }
@@ -566,11 +568,11 @@ components:
     Asset:
       type: string
       enum: [USDT, USDC]
-      description: Launch supports USDT only; the enabled pairs are in `routes` on `GET /funding/addresses`.
+      description: Launch supports USDT only (USDC sent by mistake on Ethereum or Solana is credited after a check); the enabled pairs are in `routes` on `GET /funding/addresses`.
     Network:
       type: string
       enum: [TRON, ETHEREUM, SOLANA, POLYGON, BASE]
-      description: Launch supports TRON only; the enabled pairs are in `routes` on `GET /funding/addresses`.
+      description: Launch supports TRON, SOLANA and ETHEREUM; the enabled pairs are in `routes` on `GET /funding/addresses`.
 
     FundingAddressList:
       type: object
@@ -595,7 +597,7 @@ components:
         asset: { $ref: "#/components/schemas/Asset" }
         network: { $ref: "#/components/schemas/Network" }
         address: { type: string }
-        memo: { type: [string, "null"], description: Null for Tron. }
+        memo: { type: [string, "null"], description: Null on Tron, Solana and Ethereum. }
         minimumDepositMinor: { type: integer, description: US cents. }
         status: { type: string, enum: [ACTIVE] }
         createdAt: { type: string, format: date-time }
