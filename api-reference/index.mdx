@@ -30,6 +30,8 @@ The Artery API lets your platform collect rand from customers in South Africa an
 https://api.artery.money/api/v1/artery/b2b
 ```
 
+This is the live address. Sandbox keys call a separate sandbox server, whose address will be published here before launch.
+
 ## Endpoints
 
 | Endpoint | What it does |
@@ -43,6 +45,7 @@ https://api.artery.money/api/v1/artery/b2b
 | `GET /destinations` | [Your withdrawal wallets](/api-reference/withdrawals/list-withdrawal-wallets). |
 | `POST /withdrawals` | [Withdraw to a wallet](/api-reference/withdrawals/withdraw-to-a-wallet). |
 | `GET /withdrawals` · `GET /withdrawals/{id}` | [List](/api-reference/withdrawals/list-withdrawals) or [get](/api-reference/withdrawals/get-a-withdrawal) withdrawals. |
+| `POST /sandbox/collections/{collection_id}/pay` | [Pay a test PIN](/api-reference/sandbox/pay-a-test-pin). Sandbox keys only. |
 
 Payouts to your customers are [coming soon](/knowledge-base/payouts).
 

@@ -16,12 +16,16 @@ curl https://api.artery.money/api/v1/artery/b2b/whoami \
 
 Call `GET /whoami` first to check the key, its environment and its scopes.
 
+<Note>The example uses the live address. Sandbox keys call a separate sandbox server, whose address will be published here before launch.</Note>
+
 ## Sandbox and live
 
 - **Sandbox keys** reach simulated money only. Sandbox read keys start `art_test_ro_` and write keys `art_test_rw_`. You get them when you [create a sandbox account](https://dashboard.artery.money/register).
 - **Live keys** are issued when your account is approved. See [Go live](/knowledge-base/go-live).
 
 A key only works in its own environment.
+
+In the sandbox you can pay your own test PINs with [Pay a test PIN](/api-reference/sandbox/pay-a-test-pin), your account starts with a $100,000 test balance, and wallets you propose are approved at once.
 
 ## Scopes
 

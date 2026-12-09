@@ -39,6 +39,8 @@ tags:
     description: Stablecoin deposit addresses and the deposits made to them.
   - name: Withdrawals
     description: Withdrawal wallets and withdrawals in stablecoin.
+  - name: Sandbox
+    description: Tools that only work with sandbox keys, for testing your integration.
 
 paths:
   /whoami:
@@ -131,6 +133,33 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Pin" }
         "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /sandbox/collections/{collection_id}/pay:
+    post:
+      tags: [Sandbox]
+      operationId: payTestPin
+      summary: Pay a test PIN
+      description: |
+        Pays one of your sandbox PINs, as if your customer had paid it through Easypay. It runs the
+        same steps as a real payment: the collection is credited at its locked rate and fee, gets its
+        settlement date, and the `deposit.*` webhooks fire. Paying the same PIN again returns the
+        first result.
+
+        Sandbox keys only. With a live key, or on the live server, it returns 404.
+      parameters:
+        - name: collection_id
+          in: path
+          required: true
+          description: The test PIN's `collection_id`, for example `col_00000123`.
+          schema: { type: string }
+      responses:
+        "200":
+          description: The PIN, now paid.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Pin" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
 
