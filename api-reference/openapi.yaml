@@ -22,8 +22,6 @@ info:
 servers:
   - url: https://api.artery.money/api/v1/artery/b2b
     description: Live
-  - url: https://uat-api.artery.money/api/v1/artery/b2b
-    description: Test (UAT). The partner sandbox address is still to be confirmed.
 
 security:
   - apiKey: []
