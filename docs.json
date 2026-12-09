@@ -157,6 +157,13 @@
             ]
           },
           {
+            "group": "Sandbox",
+            "openapi": "api-reference/openapi.yaml",
+            "pages": [
+              "POST /sandbox/collections/{collection_id}/pay"
+            ]
+          },
+          {
             "group": "Webhooks",
             "openapi": "api-reference/openapi.yaml",
             "pages": [
