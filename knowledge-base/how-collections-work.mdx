@@ -67,9 +67,12 @@ Each collection has a maximum amount. A request over it is refused with `AMOUNT_
 
 ## Testing in the sandbox
 
-There's no Easypay in the sandbox, so nothing pays a PIN for you.
+There's no Easypay in the sandbox, so nothing pays a PIN for you. You pay it yourself.
 
-1. Issue a test PIN through the API, or with **Issue a test PIN** under **Transactions**.
-2. Click **Mark paid** to move it to Pending, or **Expire** to fail it.
+1. Create a test PIN through the API with a sandbox key, or with **Issue a test PIN** under **Transactions**.
+2. Pay it:
+   - **From the API:** send `POST /sandbox/collections/{collection_id}/pay`. See [Pay a test PIN](/api-reference/sandbox/pay-a-test-pin).
+   - **From the dashboard:** click **Mark paid** on the PIN.
+3. Or click **Expire** to see what happens when a PIN goes unpaid.
 
-The same webhooks fire as in live, with the same payloads, so you can build against every step.
+A paid test PIN goes through the same steps as a real payment: it's credited at its locked rate and fee, gets its settlement date, and the same `deposit.*` webhooks fire, with the same payloads.
