@@ -128,7 +128,8 @@
             "openapi": "api-reference/openapi.yaml",
             "pages": [
               "POST /pins",
-              "GET /pins/{collection_id}"
+              "GET /pins/{collection_id}",
+              "POST /pins/{collection_id}/void"
             ]
           },
           {
@@ -136,6 +137,14 @@
             "openapi": "api-reference/openapi.yaml",
             "pages": [
               "GET /balance"
+            ]
+          },
+          {
+            "group": "Transactions",
+            "openapi": "api-reference/openapi.yaml",
+            "pages": [
+              "GET /transactions",
+              "GET /rates"
             ]
           },
           {
@@ -151,6 +160,7 @@
             "openapi": "api-reference/openapi.yaml",
             "pages": [
               "GET /destinations",
+              "DELETE /destinations/{id}",
               "POST /withdrawals",
               "GET /withdrawals",
               "GET /withdrawals/{id}"
@@ -170,9 +180,12 @@
               "api-reference/webhooks",
               "webhook deposit.confirmed",
               "webhook deposit.expired",
+              "webhook deposit.voided",
               "webhook deposit.settled",
               "webhook funding.received",
+              "webhook funding.unmatched",
               "webhook withdrawal_destination.activated",
+              "webhook withdrawal_destination.rejected",
               "webhook withdrawal_destination.revoked",
               "webhook withdrawal.instructed",
               "webhook withdrawal.sent",
