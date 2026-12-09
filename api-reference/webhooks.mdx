@@ -26,15 +26,18 @@ The event type is also in the `X-Artery-Event` header.
 |---|---|
 | `deposit.confirmed` | The collection is booked. The net amount is in Pending, with its settlement due date. |
 | `deposit.expired` | An unpaid PIN passed its 24-hour expiry. |
+| `deposit.voided` | You cancelled an unpaid PIN. |
 | `deposit.settled` | A collection settled into Available. |
 | `funding.received` | A stablecoin deposit was credited to Available. |
+| `funding.unmatched` | A stablecoin deposit reached Artery but wasn't credited. `reason` says why. |
 | `withdrawal_destination.activated` | A wallet passed review and cooling-off, and can receive withdrawals. |
+| `withdrawal_destination.rejected` | Artery rejected a wallet you proposed. `reasonCode` says why. |
 | `withdrawal_destination.revoked` | A wallet was removed. |
 | `withdrawal.instructed` | A withdrawal was accepted and its total reserved. |
 | `withdrawal.sent` | A withdrawal is on chain. |
 | `withdrawal.failed` | A withdrawal failed and its total was released. |
 
-An endpoint only receives the events you ticked for it. When Artery adds a new event, tick it on your existing endpoints to start receiving it.
+An endpoint only receives the events you ticked for it. An unknown event name is refused with 400 `INVALID_WEBHOOK_EVENTS`, which lists the allowed names. When Artery adds a new event, tick it on your existing endpoints to start receiving it.
 
 The payload of each event is in the pages below.
 

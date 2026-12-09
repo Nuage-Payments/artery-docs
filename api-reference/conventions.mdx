@@ -25,17 +25,10 @@ PIN and balance responses use `snake_case` (`collection_id`, `partner_ref`). Fun
 
 ## Ids
 
-Every record's id starts with its type:
+- A PIN has an eight-digit `collection_id` (Artery's id, for example `00000123`) and a 20-digit `pin` (what your customer pays). Use `collection_id` to look up or cancel a PIN.
+- In the [transaction list](/api-reference/transactions/list-transactions), each `id` starts with its type: `pin_` for a collection, `dep_` for a stablecoin deposit, `wdr_` for a withdrawal. `related_id` is the record's own id.
 
-| Prefix | Record |
-|---|---|
-| `col_` | A collection, whichever rail it arrives on |
-| `dep_` | A USDT deposit |
-| `wdr_` | A withdrawal |
-
-The dashboard, CSV exports, statements and webhooks show the same ids the API returns.
-
-- A PIN has a `collection_id` (Artery's id, `col_…`) and a 20-digit `pin` (what your customer pays). The PIN number is never the id.
+<Note>Before launch, collection ids will change to `col_…`, whichever way a collection is paid. We'll update this page when they do.</Note>
 - Put your own id in `partner_ref` (PINs) or `reference` (withdrawals). It's echoed in webhooks and statements.
 
 ## Time
@@ -46,6 +39,10 @@ All timestamps are UTC, in ISO 8601, for example `2026-09-16T09:12:00.000Z`. Set
 
 Lists of stablecoin deposits and withdrawals are newest first. Pass `limit` (1–100, default 50) and, for the next page, `cursor` set to the previous response's `nextCursor`. `nextCursor` is `null` on the last page.
 
+The transaction list works the same way, with `limit` up to 200 and `next_cursor` in the response.
+
 ## Retrying safely
 
 `POST /withdrawals` requires an `Idempotency-Key` header (at most 64 characters). Retrying with the same key returns the original withdrawal with status 200 instead of creating another.
+
+`POST /pins` accepts one too. Retrying with the same key and the same body returns the first PIN; the same key with a different body returns 409 `IDEMPOTENCY_CONFLICT`. Send one on every PIN, so a retry after a timeout never creates a second PIN.

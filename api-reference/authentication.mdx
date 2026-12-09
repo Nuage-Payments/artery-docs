@@ -23,9 +23,9 @@ Call `GET /whoami` first to check the key, its environment and its scopes.
 - **Sandbox keys** reach simulated money only. Sandbox read keys start `art_test_ro_` and write keys `art_test_rw_`. You get them when you [create a sandbox account](https://dashboard.artery.money/register).
 - **Live keys** are issued when your account is approved. See [Go live](/knowledge-base/go-live).
 
-A key only works in its own environment.
+A key only works in its own environment. A live key only works once your KYB is approved; before that, every call returns 403 `KYB_NOT_APPROVED`.
 
-In the sandbox you can pay your own test PINs with [Pay a test PIN](/api-reference/sandbox/pay-a-test-pin), your account starts with a $100,000 test balance, and wallets you propose are approved at once.
+Sandbox tools are on the way: paying your own test PINs with [Pay a test PIN](/api-reference/sandbox/pay-a-test-pin), a $100,000 test balance, and wallets approved at once. They aren't available yet.
 
 ## Scopes
 
@@ -33,13 +33,16 @@ Each key carries scopes. A read key covers every `:read` scope, and a write key 
 
 | Scope | Lets the key |
 |---|---|
-| `pins:create` | Create PINs |
+| `pins:create` | Create and cancel PINs |
 | `pins:read` | Fetch PINs |
 | `balance:read` | Fetch your balance |
+| `transactions:read` | List transactions |
 | `funding:read` | List deposit addresses and stablecoin deposits |
 | `destinations:read` | List withdrawal wallets |
 | `withdrawals:read` | List and fetch withdrawals |
-| `withdrawals:write` | Create withdrawals. **Must be granted explicitly**, and the key must have an IP allowlist. |
+| `withdrawals:write` | Create withdrawals and remove wallets. **Must be granted explicitly**, and the key must have an IP allowlist. |
+
+Any read scope lets a key fetch [indicative rates](/api-reference/transactions/get-indicative-rates).
 
 ## IP allowlist
 

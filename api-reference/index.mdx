@@ -39,13 +39,17 @@ This is the live address. Sandbox keys call a separate sandbox server, whose add
 | `GET /whoami` | [Check your API key](/api-reference/account/check-your-api-key) and organization. |
 | `POST /pins` | [Create a PIN](/api-reference/pins/create-a-pin) for an amount in rand. |
 | `GET /pins/{collection_id}` | [Get a PIN](/api-reference/pins/get-a-pin) and its status. |
-| `GET /balance` | [Your balance](/api-reference/balance/get-your-balance) in US cents. |
+| `POST /pins/{collection_id}/void` | [Cancel a PIN](/api-reference/pins/cancel-a-pin) that hasn't been paid. |
+| `GET /balance` | [Your balance](/api-reference/balance/get-your-balance) in US cents, with upcoming settlements. |
+| `GET /transactions` | [List transactions](/api-reference/transactions/list-transactions): collections, deposits and withdrawals, or CSV. |
+| `GET /rates` | [Indicative rates](/api-reference/transactions/get-indicative-rates) and the collection fee. |
 | `GET /funding/addresses` | [Your stablecoin deposit addresses](/api-reference/funding/list-your-deposit-addresses). |
 | `GET /funding/deposits` | [Stablecoin deposits](/api-reference/funding/list-your-stablecoin-deposits) you've made. |
 | `GET /destinations` | [Your withdrawal wallets](/api-reference/withdrawals/list-withdrawal-wallets). |
+| `DELETE /destinations/{id}` | [Remove a withdrawal wallet](/api-reference/withdrawals/remove-a-withdrawal-wallet). |
 | `POST /withdrawals` | [Withdraw to a wallet](/api-reference/withdrawals/withdraw-to-a-wallet). |
 | `GET /withdrawals` · `GET /withdrawals/{id}` | [List](/api-reference/withdrawals/list-withdrawals) or [get](/api-reference/withdrawals/get-a-withdrawal) withdrawals. |
-| `POST /sandbox/collections/{collection_id}/pay` | [Pay a test PIN](/api-reference/sandbox/pay-a-test-pin). Sandbox keys only. |
+| `POST /sandbox/collections/{collection_id}/pay` | [Pay a test PIN](/api-reference/sandbox/pay-a-test-pin). Sandbox keys only. Coming soon. |
 
 Payouts to your customers are [coming soon](/knowledge-base/payouts).
 

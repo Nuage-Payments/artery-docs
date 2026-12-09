@@ -33,7 +33,18 @@ When a request is refused, nothing is created: no PIN, no reservation, no withdr
 |---|---|
 | `INVALID_AMOUNT` | `amount_cents` isn't a positive whole number. |
 | `AMOUNT_EXCEEDS_LIMIT` | The amount is above the per-PIN limit. |
-| `INVALID_COLLECTION_ID` | The `collection_id` isn't a valid id. |
+| `INVALID_COLLECTION_ID` | The `collection_id` isn't a valid id. It's eight digits, for example `00000123`. |
+
+## Other codes
+
+Some errors return a body with a `code`:
+
+| Status | `code` | Meaning |
+|---|---|---|
+| 403 | `KYB_NOT_APPROVED` | A live key was used, or a wallet proposed, before your KYB is approved. |
+| 409 | `IDEMPOTENCY_CONFLICT` | The `Idempotency-Key` on `POST /pins` was already used with a different body. |
+| 409 | `PIN_NOT_VOIDABLE` | The PIN can't be cancelled: it's already paid, expired or cancelled. |
+| 503 | `route_unavailable` | PINs or rates aren't available right now. Nothing was created; try again later. |
 | `IP not allowed` | The request came from an address not on the key's allowlist. |
 
 ## Withdrawal refusals
