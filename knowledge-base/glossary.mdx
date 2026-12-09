@@ -21,7 +21,7 @@ Artery uses a small set of words, and always in the same sense, across the dashb
 
 | Term | What it means | In the API |
 |---|---|---|
-| **Sandbox** | A test account with simulated money: a $100,000 test balance, test PINs you pay yourself, and wallets approved at once. Anyone can open one, with no documents. | `SANDBOX` |
+| **Sandbox** | A test account with simulated money. Anyone can open one, with no documents. | `SANDBOX` |
 | **Live** | Your real account, which moves real money. It opens once your KYB is approved and your agreement is signed. | `LIVE` |
 | **Production access** | What the Owner requests to move from the sandbox to a live account. See [Go live](/knowledge-base/go-live). | |
 | **KYB** | "Know your business": the checks Artery runs on your company, its directors and anyone owning 25% or more, before you go live. | `kybStatus` |
@@ -88,7 +88,7 @@ Artery uses a small set of words, and always in the same sense, across the dashb
 | **API key** | The credential your systems use to call Artery. A **read key** fetches data; a **write key** can also create PINs; a **withdrawal key** has the `withdrawals:write` scope and can send money out. See [Manage API keys](/knowledge-base/manage-api-keys). | `art_live_…`, `art_test_…` |
 | **IP allowlist** | The addresses a write or withdrawal key will accept requests from. | |
 | **Webhook** | A message Artery sends to your server when something happens, such as a collection being paid. See [Webhooks](/api-reference/webhooks). | |
-| **Transaction id** | Artery's id for one record. It starts with its type: `col_` for a collection, `dep_` for a stablecoin deposit, `wdr_` for a withdrawal. | `collection_id`, `id` |
+| **Transaction id** | Artery's id for one record. In the transaction list it starts with its type: `pin_` for a collection (changing to `col_` before launch), `dep_` for a stablecoin deposit, `wdr_` for a withdrawal. A PIN's own id is its eight-digit `collection_id`. | `id`, `collection_id` |
 | **Your reference** | Your own id for a PIN or a withdrawal. Artery echoes it in webhooks, transactions and statements. | `partner_ref`, `reference` |
 | **Idempotency key** | A unique value you send with a request so that retrying it never creates a second one. | `Idempotency-Key` |
 
