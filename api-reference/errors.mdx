@@ -5,15 +5,17 @@ description: "How the Artery API reports errors."
 
 <Note>The Artery API is in draft and may change before launch. Build against the sandbox, and check back here for changes.</Note>
 
-Errors return an HTTP status and a JSON body:
+Errors return an HTTP status and a JSON body. Most bodies carry a `code` and a `message`:
 
 ```json
 {
-  "statusCode": 400,
+  "code": "AMOUNT_EXCEEDS_LIMIT",
   "message": "AMOUNT_EXCEEDS_LIMIT",
-  "error": "Bad Request"
+  "max_amount_cents": 10000000
 }
 ```
+
+A few older errors return `statusCode`, `message` and `error` instead, with the reason in `message`.
 
 When a request is refused, nothing is created: no PIN, no reservation, no withdrawal.
 
@@ -29,10 +31,11 @@ When a request is refused, nothing is created: no PIN, no reservation, no withdr
 
 ## Common messages
 
-| `message` | Meaning |
+| Code | Meaning |
 |---|---|
 | `INVALID_AMOUNT` | `amount_cents` isn't a positive whole number. |
-| `AMOUNT_EXCEEDS_LIMIT` | The amount is outside the per-PIN limits, R100 to R100,000. |
+| `AMOUNT_BELOW_MINIMUM` | The amount is under R100. `min_amount_cents` gives the minimum. |
+| `AMOUNT_EXCEEDS_LIMIT` | The amount is over R100,000. `max_amount_cents` gives the maximum. |
 | `INVALID_COLLECTION_ID` | The `collection_id` isn't valid. A valid one looks like `col_00000123`. |
 
 ## Other codes
@@ -41,7 +44,7 @@ Some errors return a body with a `code`:
 
 | Status | `code` | Meaning |
 |---|---|---|
-| 403 | `KYB_NOT_APPROVED` | A live key was used, or a wallet proposed, before your KYB is approved. |
+| 403 | `KYB_NOT_APPROVED` | A live key was used, or a live wallet proposed, before your KYB is approved. |
 | 409 | `IDEMPOTENCY_CONFLICT` | The `Idempotency-Key` on `POST /pins` was already used with a different body. |
 | 409 | `PIN_NOT_VOIDABLE` | The PIN can't be cancelled: it's already paid, expired or cancelled. |
 | 503 | `route_unavailable` | PINs or rates aren't available right now. Nothing was created; try again later. |

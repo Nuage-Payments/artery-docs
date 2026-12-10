@@ -199,7 +199,8 @@ paths:
         settlement date, and the `deposit.*` webhooks fire. Paying the same PIN again returns the
         first result.
 
-        Sandbox keys only. With a live key, or on the live server, it returns 404.
+        Sandbox keys only, with the `pins:create` scope. With a live key, or on the live server, it
+        returns 404. A cancelled or expired PIN can't be paid: 409.
       parameters:
         - name: collection_id
           in: path
@@ -212,8 +213,10 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Pin" }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: "The PIN is cancelled or expired, so it can't be paid." }
 
   /balance:
     get:
@@ -582,7 +585,7 @@ webhooks:
       description: |
         Event `funding.unmatched`. A stablecoin deposit reached Artery but wasn't credited (status
         `UNMATCHED` or `REJECTED`); `reason` says why. For USDC sent by mistake on Ethereum or Solana,
-        `pendingReview` is true: Artery checks it and credits it, and `funding.received` follows.
+        `pending_review` is true: Artery checks it and credits it, and `funding.received` follows.
       requestBody:
         content:
           application/json:
@@ -604,7 +607,7 @@ webhooks:
       summary: Wallet rejected
       description: |
         Event `withdrawal_destination.rejected`. Artery rejected a wallet you proposed; it can't receive
-        withdrawals. `reasonCode` is one of `NOT_CONFIRMED_BY_PARTNER`, `BENEFICIARY_NOT_PARTNER`,
+        withdrawals. `rejection_reason_code` is one of `NOT_CONFIRMED_BY_PARTNER`, `BENEFICIARY_NOT_PARTNER`,
         `PROVIDER_REFUSED`, `PARTNER_CANCELLED` or `OTHER`.
       requestBody:
         content:
@@ -679,11 +682,11 @@ components:
 
   responses:
     BadRequest:
-      description: The request is invalid, for example `INVALID_AMOUNT`, `AMOUNT_EXCEEDS_LIMIT` or `INVALID_COLLECTION_ID`.
+      description: The request is invalid, for example `INVALID_AMOUNT`, `AMOUNT_BELOW_MINIMUM`, `AMOUNT_EXCEEDS_LIMIT` or `INVALID_COLLECTION_ID`.
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
-          example: { statusCode: 400, message: AMOUNT_EXCEEDS_LIMIT, error: Bad Request }
+          example: { code: AMOUNT_EXCEEDS_LIMIT, message: AMOUNT_EXCEEDS_LIMIT, max_amount_cents: 10000000 }
     Unauthorized:
       description: The key is missing, malformed, unknown, expired, or for the other environment.
       content:
@@ -706,9 +709,10 @@ components:
   schemas:
     Error:
       type: object
-      required: [statusCode, message]
+      required: [message]
       properties:
-        statusCode: { type: integer }
+        code: { type: string, description: "A stable error code, such as `AMOUNT_EXCEEDS_LIMIT`. Most errors carry one." }
+        statusCode: { type: integer, description: Sent by some older errors instead of `code`. }
         message:
           description: An error code such as `INVALID_AMOUNT`, or a short explanation.
           oneOf:
@@ -1122,7 +1126,7 @@ components:
                 - $ref: "#/components/schemas/FundingDeposit"
                 - type: object
                   properties:
-                    pendingReview: { type: boolean, description: True for USDC sent by mistake on Ethereum or Solana. }
+                    pending_review: { type: boolean, description: True for USDC sent by mistake on Ethereum or Solana. }
 
     DestinationEvent:
       allOf:

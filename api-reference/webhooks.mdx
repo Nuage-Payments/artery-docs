@@ -31,7 +31,7 @@ The event type is also in the `X-Artery-Event` header.
 | `funding.received` | A stablecoin deposit was credited to Available. |
 | `funding.unmatched` | A stablecoin deposit reached Artery but wasn't credited. `reason` says why. |
 | `withdrawal_destination.activated` | A wallet passed review and cooling-off, and can receive withdrawals. |
-| `withdrawal_destination.rejected` | Artery rejected a wallet you proposed. `reasonCode` says why. |
+| `withdrawal_destination.rejected` | Artery rejected a wallet you proposed. `rejection_reason_code` says why. |
 | `withdrawal_destination.revoked` | A wallet was removed. |
 | `withdrawal.instructed` | A withdrawal was accepted and its total reserved. |
 | `withdrawal.sent` | A withdrawal is on chain. |
