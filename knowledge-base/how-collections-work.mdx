@@ -67,7 +67,7 @@ If your customer changes their mind, cancel the PIN before it's paid, with [Canc
 
 ## Limits
 
-Each PIN is for **R100 to R100,000**. A request outside that is refused with `AMOUNT_EXCEEDS_LIMIT`, and no PIN is created.
+Each PIN is for **R100 to R100,000**. A smaller amount is refused with `AMOUNT_BELOW_MINIMUM` and a larger one with `AMOUNT_EXCEEDS_LIMIT`. Either way, no PIN is created.
 
 ## Testing in the sandbox
 
@@ -77,6 +77,5 @@ There's no Easypay in the sandbox, so nothing pays a PIN for you. You pay it you
 2. Pay it:
    - **From the API:** send `POST /sandbox/collections/{collection_id}/pay`. See [Pay a test PIN](/api-reference/sandbox/pay-a-test-pin).
    - **From the dashboard:** click **Mark paid** on the PIN.
-3. Or click **Expire** to see what happens when a PIN goes unpaid.
 
 A paid test PIN goes through the same steps as a real payment: it's credited at its locked rate and fee, gets its settlement date, and the same `deposit.*` webhooks fire, with the same payloads.
