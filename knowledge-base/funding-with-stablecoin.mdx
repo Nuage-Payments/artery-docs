@@ -40,6 +40,16 @@ Send USDT from your own wallet, on the network shown next to the address you use
 
 Each row shows the transaction hash and its confirmations, so you can match it to your wallet.
 
+A deposit counts as confirmed once its network has reached:
+
+| Network | Confirmations | Usual time |
+|---|---|---|
+| Tron | 20 | About 1 minute |
+| Ethereum | 12 | About 3 minutes |
+| Solana | 1 finalized slot | Under 1 minute |
+
+Times are longer when a network is busy. We can raise a count without notice if a network becomes unstable, to protect your balance.
+
 **Funding carries no fee.**
 
 ## In the sandbox
