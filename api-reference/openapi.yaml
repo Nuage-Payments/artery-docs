@@ -22,6 +22,8 @@ info:
 servers:
   - url: https://api.artery.money/api/v1/artery/b2b
     description: Live
+  - url: https://sandbox-api.artery.money/api/v1/artery/b2b
+    description: Sandbox
 
 security:
   - apiKey: []
@@ -90,7 +92,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Pin" }
               example:
-                collection_id: "00000123"
+                collection_id: "col_00000123"
                 pin: "95974010123456789012"
                 amount_cents: 185000
                 currency: ZAR
@@ -137,7 +139,7 @@ paths:
         - name: collection_id
           in: path
           required: true
-          description: The PIN's `collection_id`, for example `00000123`.
+          description: The PIN's `collection_id`, for example `col_00000123`.
           schema: { type: string }
       responses:
         "200":
@@ -162,7 +164,7 @@ paths:
         - name: collection_id
           in: path
           required: true
-          description: The PIN's `collection_id`, for example `00000123`.
+          description: The PIN's `collection_id`, for example `col_00000123`.
           schema: { type: string }
       requestBody:
         required: false
@@ -192,8 +194,6 @@ paths:
       operationId: payTestPin
       summary: Pay a test PIN
       description: |
-        **Coming soon.** This call isn't available yet.
-
         Pays one of your sandbox PINs, as if your customer had paid it through Easypay. It runs the
         same steps as a real payment: the collection is credited at its locked rate and fee, gets its
         settlement date, and the `deposit.*` webhooks fire. Paying the same PIN again returns the
@@ -204,7 +204,7 @@ paths:
         - name: collection_id
           in: path
           required: true
-          description: The test PIN's `collection_id`, for example `00000123`.
+          description: The test PIN's `collection_id`, for example `col_00000123`.
           schema: { type: string }
       responses:
         "200":
@@ -436,8 +436,8 @@ paths:
         Withdraws from your Available balance to one of your `ACTIVE` wallets. The wallet fixes the
         asset, network and address.
 
-        `amountMinor` is what the wallet **receives**, in US cents (1 USDT = 100 cents). Artery's
-        withdrawal fee is added on top, and `amountMinor + feeMinor` is reserved from Available
+        `amount_minor` is what the wallet **receives**, in US cents (1 USDT = 100 cents). Artery's
+        withdrawal fee is added on top, and `amount_minor + fee_minor` is reserved from Available
         straight away.
 
         The amount must fit your plan's limits per withdrawal and per 24 hours.
@@ -456,8 +456,8 @@ paths:
           application/json:
             schema: { $ref: "#/components/schemas/WithdrawalCreate" }
             example:
-              destinationId: "dst_3Fv8Qa"
-              amountMinor: 5000000
+              destination_id: "dst_3Fv8Qa"
+              amount_minor: 5000000
               reference: "treasury-sweep-2026-09-16"
       responses:
         "200":
@@ -635,7 +635,7 @@ webhooks:
   withdrawal.sent:
     post:
       summary: Withdrawal sent
-      description: Event `withdrawal.sent`. The withdrawal is on chain; `txHash` is set.
+      description: Event `withdrawal.sent`. The withdrawal is on chain; `tx_hash` is set.
       requestBody:
         content:
           application/json:
@@ -645,7 +645,7 @@ webhooks:
   withdrawal.failed:
     post:
       summary: Withdrawal failed
-      description: Event `withdrawal.failed`. The withdrawal failed and the reserved total was released. See `failureReason`.
+      description: Event `withdrawal.failed`. The withdrawal failed and the reserved total was released. See `failure_reason`.
       requestBody:
         content:
           application/json:
@@ -668,7 +668,7 @@ components:
       name: cursor
       in: query
       required: false
-      description: The `nextCursor` from the previous page.
+      description: The `next_cursor` from the previous page.
       schema: { type: string }
     Limit:
       name: limit
@@ -727,18 +727,18 @@ components:
             name: { type: string }
             slug: { type: string }
             tier: { type: string, enum: [SANDBOX, STARTER, GROWTH, ENTERPRISE], description: "Your plan. It sets your withdrawal limits and API rate limit." }
-            kybStatus: { type: string }
-        apiKey:
+            kyb_status: { type: string }
+        api_key:
           type: object
           properties:
             id: { type: string }
             name: { type: string }
-            keyPrefix: { type: string }
+            key_prefix: { type: string }
             environment: { type: string, enum: [SANDBOX, LIVE] }
             scopes:
               type: array
               items: { type: string }
-        orgTier: { type: string }
+        org_tier: { type: string }
 
     PinCreate:
       type: object
@@ -746,8 +746,9 @@ components:
       properties:
         amount_cents:
           type: integer
-          minimum: 1
-          description: The rand amount your customer pays, in cents (R1,850.00 = `185000`). Must be within your limits.
+          minimum: 10000
+          maximum: 10000000
+          description: The rand amount your customer pays, in cents (R1,850.00 = `185000`). From R100 to R100,000.
         partner_ref:
           type: string
           minLength: 1
@@ -757,7 +758,7 @@ components:
     Pin:
       type: object
       properties:
-        collection_id: { type: string, description: "Artery's id for the collection: eight digits, for example `00000123`. The 20-digit number your customer pays is `pin`." }
+        collection_id: { type: string, description: "Artery's id for the collection, for example `col_00000123`. The 20-digit number your customer pays is `pin`." }
         pin: { type: string, description: The 20-digit Easypay number your customer pays. }
         amount_cents: { type: integer, description: Rand amount in cents. }
         currency: { type: string, enum: [ZAR] }
@@ -834,7 +835,7 @@ components:
     Transaction:
       type: object
       properties:
-        id: { type: string, description: "Starts with its type: `pin_` (collection), `dep_` (stablecoin deposit) or `wdr_` (withdrawal)." }
+        id: { type: string, description: "Starts with its type: `col_` (collection), `dep_` (stablecoin deposit) or `wdr_` (withdrawal)." }
         type: { type: string, enum: [COLLECTION, FUNDING, WITHDRAWAL] }
         related_id: { type: string, description: "The record's own id: the PIN's `collection_id`, the deposit's or the withdrawal's `id`." }
         partner_ref: { type: [string, "null"], description: Your reference; for a deposit, its transaction hash. }
@@ -895,7 +896,7 @@ components:
             properties:
               asset: { $ref: "#/components/schemas/Asset" }
               network: { $ref: "#/components/schemas/Network" }
-              minimumDepositMinor: { type: integer, description: US cents. }
+              minimum_deposit_minor: { type: integer, description: US cents. }
 
     FundingAddress:
       type: object
@@ -905,9 +906,9 @@ components:
         network: { $ref: "#/components/schemas/Network" }
         address: { type: string }
         memo: { type: [string, "null"], description: Null on Tron, Solana and Ethereum. }
-        minimumDepositMinor: { type: integer, description: US cents. }
+        minimum_deposit_minor: { type: integer, description: US cents. }
         status: { type: string, enum: [ACTIVE] }
-        createdAt: { type: string, format: date-time }
+        created_at: { type: string, format: date-time }
 
     FundingDeposit:
       type: object
@@ -918,11 +919,11 @@ components:
         asset: { $ref: "#/components/schemas/Asset" }
         network: { type: [string, "null"], description: Null only when the network couldn't be determined. }
         address: { type: string }
-        txHash: { type: string }
+        tx_hash: { type: string }
         amount: { type: string, description: Asset units as a decimal string. }
-        amountUsdMinor: { type: integer, description: US cents at par, rounded down. }
-        confirmedAt: { type: string, format: date-time }
-        creditedAt: { type: [string, "null"], format: date-time }
+        amount_usd_minor: { type: integer, description: US cents at par, rounded down. }
+        confirmed_at: { type: string, format: date-time }
+        credited_at: { type: [string, "null"], format: date-time }
         resolved: { type: boolean }
 
     FundingDepositList:
@@ -931,7 +932,7 @@ components:
         deposits:
           type: array
           items: { $ref: "#/components/schemas/FundingDeposit" }
-        nextCursor: { type: [string, "null"] }
+        next_cursor: { type: [string, "null"] }
 
     DestinationStatus:
       type: string
@@ -947,12 +948,12 @@ components:
         network: { $ref: "#/components/schemas/Network" }
         address: { type: string }
         status: { $ref: "#/components/schemas/DestinationStatus" }
-        activatesAt: { type: [string, "null"], format: date-time, description: End of the cooling-off period, once approved. }
-        reviewNote: { type: [string, "null"] }
-        revokedAt: { type: [string, "null"], format: date-time }
-        reasonCode: { type: [string, "null"], description: "Set when rejected. See `withdrawal_destination.rejected`." }
-        createdAt: { type: string, format: date-time }
-        updatedAt: { type: string, format: date-time }
+        activates_at: { type: [string, "null"], format: date-time, description: End of the cooling-off period, once approved. }
+        review_note: { type: [string, "null"] }
+        revoked_at: { type: [string, "null"], format: date-time }
+        rejection_reason_code: { type: [string, "null"], description: "Set when rejected. See `withdrawal_destination.rejected`." }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
 
     DestinationList:
       type: object
@@ -963,12 +964,12 @@ components:
 
     WithdrawalCreate:
       type: object
-      required: [destinationId, amountMinor]
+      required: [destination_id, amount_minor]
       properties:
-        destinationId:
+        destination_id:
           type: string
           description: An `ACTIVE` wallet. It fixes the asset, network and address.
-        amountMinor:
+        amount_minor:
           type: integer
           minimum: 1
           description: What the wallet receives, in US cents. The fee is added on top.
@@ -982,30 +983,30 @@ components:
       type: object
       properties:
         id: { type: string }
-        destinationId: { type: string }
+        destination_id: { type: string }
         asset: { $ref: "#/components/schemas/Asset" }
         network: { $ref: "#/components/schemas/Network" }
         address: { type: string, description: The wallet address at instruction time. }
-        amountMinor: { type: integer, description: What the wallet receives, in US cents. }
-        feeMinor: { type: integer, description: "Artery's withdrawal fee, in US cents." }
-        totalMinor: { type: integer, description: amountMinor + feeMinor; what was reserved from Available. }
+        amount_minor: { type: integer, description: What the wallet receives, in US cents. }
+        fee_minor: { type: integer, description: "Artery's withdrawal fee, in US cents." }
+        total_minor: { type: integer, description: amount_minor + fee_minor; what was reserved from Available. }
         reference: { type: [string, "null"] }
         status:
           type: string
           enum: [INSTRUCTED, SUBMITTING, SUBMITTED, SENT, FAILED, STUCK]
           description: "`STUCK` means the outcome is unknown and Artery's team is resolving it."
-        txHash: { type: [string, "null"] }
-        failureReason:
+        tx_hash: { type: [string, "null"] }
+        failure_reason:
           type: [string, "null"]
           description: |
             Set once FAILED or STUCK. One of `destination_not_active`, `destination_not_whitelisted`,
             `insufficient_provider_liquidity`, `provider_rejected`, `provider_failed`,
             `provider_failed_after_broadcast`, `outcome_unknown`, `dispatch_interrupted`,
             `submitted_too_long`, `resolved_by_staff`, `unknown`.
-        instructedAt: { type: string, format: date-time }
-        submittedAt: { type: [string, "null"], format: date-time }
-        sentAt: { type: [string, "null"], format: date-time }
-        failedAt: { type: [string, "null"], format: date-time }
+        instructed_at: { type: string, format: date-time }
+        submitted_at: { type: [string, "null"], format: date-time }
+        sent_at: { type: [string, "null"], format: date-time }
+        failed_at: { type: [string, "null"], format: date-time }
 
     WithdrawalList:
       type: object
@@ -1013,7 +1014,7 @@ components:
         withdrawals:
           type: array
           items: { $ref: "#/components/schemas/Withdrawal" }
-        nextCursor: { type: [string, "null"] }
+        next_cursor: { type: [string, "null"] }
 
     EventBase:
       type: object

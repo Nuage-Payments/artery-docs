@@ -13,7 +13,7 @@ Every amount is an integer in the currency's smallest unit. There are no decimal
 |---|---|---|
 | `amount_cents` on a PIN | Rand cents | R1,850.00 = `185000` |
 | `*_balance_cents` | US cents | $12,845.00 = `1284500` |
-| `amountMinor`, `feeMinor`, `totalMinor` on withdrawals | US cents | $50,000.00 = `5000000` |
+| `amount_minor`, `fee_minor`, `total_minor` on withdrawals | US cents | $50,000.00 = `5000000` |
 
 Funding and withdrawals in USDT convert 1:1: 1 USDT = 100 US cents.
 
@@ -21,14 +21,14 @@ Rates are strings, for example `"16.69210000"` rand per dollar.
 
 ## Field names
 
-PIN and balance responses use `snake_case` (`collection_id`, `partner_ref`). Funding and withdrawal responses use `camelCase` (`destinationId`, `amountMinor`).
+Every field uses `snake_case`, for example `collection_id`, `partner_ref`, `destination_id` and `amount_minor`.
 
 ## Ids
 
-- A PIN has an eight-digit `collection_id` (Artery's id, for example `00000123`) and a 20-digit `pin` (what your customer pays). Use `collection_id` to look up or cancel a PIN.
-- In the [transaction list](/api-reference/transactions/list-transactions), each `id` starts with its type: `pin_` for a collection, `dep_` for a stablecoin deposit, `wdr_` for a withdrawal. `related_id` is the record's own id.
+- A PIN has a `collection_id` (Artery's id, for example `col_00000123`) and a 20-digit `pin` (what your customer pays). Use `collection_id` to look up or cancel a PIN.
+- In the [transaction list](/api-reference/transactions/list-transactions), each `id` starts with its type: `col_` for a collection, `dep_` for a stablecoin deposit, `wdr_` for a withdrawal. `related_id` is the record's own id.
 
-<Note>Before launch, collection ids will change to `col_…`, whichever way a collection is paid. We'll update this page when they do.</Note>
+<Note>Older collection ids, `pin_00000123` or `00000123`, still work when you look up or cancel a PIN, for now. Use `col_` in new code.</Note>
 - Put your own id in `partner_ref` (PINs) or `reference` (withdrawals). It's echoed in webhooks and statements.
 
 ## Time
@@ -37,7 +37,7 @@ All timestamps are UTC, in ISO 8601, for example `2026-09-16T09:12:00.000Z`. Set
 
 ## Paging
 
-Lists of stablecoin deposits and withdrawals are newest first. Pass `limit` (1–100, default 50) and, for the next page, `cursor` set to the previous response's `nextCursor`. `nextCursor` is `null` on the last page.
+Lists of stablecoin deposits and withdrawals are newest first. Pass `limit` (1–100, default 50) and, for the next page, `cursor` set to the previous response's `next_cursor`. `next_cursor` is `null` on the last page.
 
 The transaction list works the same way, with `limit` up to 200 and `next_cursor` in the response.
 
