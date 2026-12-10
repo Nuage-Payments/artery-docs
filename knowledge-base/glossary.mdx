@@ -24,7 +24,7 @@ Artery uses a small set of words, and always in the same sense, across the dashb
 | **Sandbox** | A test account with simulated money. Anyone can open one, with no documents. | `SANDBOX` |
 | **Live** | Your real account, which moves real money. It opens once your KYB is approved and your agreement is signed. | `LIVE` |
 | **Production access** | What the Owner requests to move from the sandbox to a live account. See [Go live](/knowledge-base/go-live). | |
-| **KYB** | "Know your business": the checks Artery runs on your company, its directors and anyone owning 25% or more, before you go live. | `kybStatus` |
+| **KYB** | "Know your business": the checks Artery runs on your company, its directors and anyone owning 25% or more, before you go live. | `kyb_status` |
 | **Second factor** | The six-digit code you enter at sign-in, and again before sensitive actions such as creating a key or withdrawing. | |
 | **Lock / Hold** | After five rejected codes, sign-in is **locked** for 15 minutes. After three locks in 24 hours, the account is **held** until Artery releases it. See [Sign-in and lockouts](/knowledge-base/sign-in-and-lockouts). | |
 
@@ -78,7 +78,7 @@ Artery uses a small set of words, and always in the same sense, across the dashb
 | **Withdrawal** | Sending part of your Available balance, in USDT, to one of your own approved wallets. The Owner can withdraw from the dashboard or through the API. See [Withdrawal wallets](/knowledge-base/withdrawal-wallets). | `/withdrawals` |
 | **Withdrawal wallet** | A stablecoin address of yours that Artery has approved to receive withdrawals. The Owner proposes it in the dashboard; it can't be added over the API. | `destination` |
 | **Pending review → Cooling off → Active** | A new wallet's stages: Artery reviews it, then it cools off for 24 hours, then it can receive withdrawals. | `status` |
-| **Withdrawal fee** | Covers the network cost of sending. It's added on top: the amount you choose is what the wallet receives. | `feeMinor` |
+| **Withdrawal fee** | Covers the network cost of sending. It's added on top: the amount you choose is what the wallet receives. | `fee_minor` |
 | **Payout** | *Coming soon.* Sending rand to recipients in South Africa, through the API. Not the same as a withdrawal, which goes in USDT to your own wallet. See [Payouts](/knowledge-base/payouts). | |
 
 ## Integration
@@ -88,7 +88,7 @@ Artery uses a small set of words, and always in the same sense, across the dashb
 | **API key** | The credential your systems use to call Artery. A **read key** fetches data; a **write key** can also create PINs; a **withdrawal key** has the `withdrawals:write` scope and can send money out. See [Manage API keys](/knowledge-base/manage-api-keys). | `art_live_…`, `art_test_…` |
 | **IP allowlist** | The addresses a write or withdrawal key will accept requests from. | |
 | **Webhook** | A message Artery sends to your server when something happens, such as a collection being paid. See [Webhooks](/api-reference/webhooks). | |
-| **Transaction id** | Artery's id for one record. In the transaction list it starts with its type: `pin_` for a collection (changing to `col_` before launch), `dep_` for a stablecoin deposit, `wdr_` for a withdrawal. A PIN's own id is its eight-digit `collection_id`. | `id`, `collection_id` |
+| **Transaction id** | Artery's id for one record. In the transaction list it starts with its type: `col_` for a collection, `dep_` for a stablecoin deposit, `wdr_` for a withdrawal. A PIN's own id is its eight-digit `collection_id`. | `id`, `collection_id` |
 | **Your reference** | Your own id for a PIN or a withdrawal. Artery echoes it in webhooks, transactions and statements. | `partner_ref`, `reference` |
 | **Idempotency key** | A unique value you send with a request so that retrying it never creates a second one. | `Idempotency-Key` |
 
