@@ -218,6 +218,35 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { description: "The PIN is cancelled or expired, so it can't be paid." }
 
+  /sandbox/collections/{collection_id}/expire:
+    post:
+      tags: [Sandbox]
+      operationId: expireTestPin
+      summary: Expire a test PIN
+      description: |
+        Expires one of your unpaid sandbox PINs now, instead of waiting 24 hours, so you can test how
+        you handle an expired PIN. Its status becomes expired and the `deposit.expired` webhook fires.
+        Expiring the same PIN again returns the first result.
+
+        Sandbox keys only, with the `pins:create` scope. With a live key, or on the live server, it
+        returns 404. A paid or cancelled PIN can't be expired: 409.
+      parameters:
+        - name: collection_id
+          in: path
+          required: true
+          description: The test PIN's `collection_id`, for example `col_00000123`.
+          schema: { type: string }
+      responses:
+        "200":
+          description: The PIN, now expired.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Pin" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: "The PIN is paid or cancelled, so it can't be expired." }
+
   /balance:
     get:
       tags: [Balance]
