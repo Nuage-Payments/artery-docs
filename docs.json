@@ -170,7 +170,8 @@
             "group": "Sandbox",
             "openapi": "api-reference/openapi.yaml",
             "pages": [
-              "POST /sandbox/collections/{collection_id}/pay"
+              "POST /sandbox/collections/{collection_id}/pay",
+              "POST /sandbox/collections/{collection_id}/expire"
             ]
           },
           {
