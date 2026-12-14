@@ -79,3 +79,5 @@ There's no Easypay in the sandbox, so nothing pays a PIN for you. You pay it you
    - **From the dashboard:** click **Mark paid** on the PIN.
 
 A paid test PIN goes through the same steps as a real payment: it's credited at its locked rate and fee, gets its settlement date, and the same `deposit.*` webhooks fire, with the same payloads.
+
+To test an unpaid PIN, expire it now instead of waiting 24 hours. Send `POST /sandbox/collections/{collection_id}/expire` (see [Expire a test PIN](/api-reference/sandbox/expire-a-test-pin)), or click **Expire** next to **Mark paid**. You receive the `deposit.expired` webhook.
