@@ -1,30 +1,47 @@
 ---
 title: "Fees and rates"
-description: "How Artery's pricing works, and how the exchange rate is quoted and locked."
+description: "What Artery charges, and how the exchange rate is quoted and locked."
 ---
 
-## Pricing is set per country
+All fees are charged in **US dollars**. Fees are the same on every plan: your plan sets your withdrawal limits, not your price.
 
-Artery's pricing depends on the country you collect in, and a country can have more than one price. Your prices are set out in your agreement and shown in your dashboard.
+## Collections
 
-For pricing in your market, email [support@artery.money](mailto:support@artery.money).
-
-## How fees are applied
-
-| Movement | Fee |
+| | Fee |
 |---|---|
-| **Collections** | A fee on each collection, taken before the net amount is credited. |
-| **Funding** with USDT | No fee. |
-| **Withdrawals** | A withdrawal fee that covers the network cost of sending, added on top of the amount the wallet receives. |
+| **Collection fee** | **2.9%** of the collection value, plus **$0.50** per collection |
+| Payment method | No extra fee, however your customer pays |
+
+- The fee is taken before the net amount is credited to your **Pending** balance.
+- Each collection is for **R100 to R100,000**. See [How collections work](/knowledge-base/how-collections-work).
+- Some partners have a different rate in their agreement. Your rate is shown in your dashboard.
+
+## Funding
+
+Funding your balance with USDT carries **no fee**. See [Funding with stablecoin](/knowledge-base/funding-with-stablecoin).
+
+## Withdrawals
+
+A network fee is **added on top** of each withdrawal: the amount you choose is what the wallet receives.
+
+| Network | Fee per withdrawal |
+|---|---|
+| Tron | 10 USDT |
+| Ethereum | 1 USDT |
+| Solana | 0.5 USDT |
+
+How much you can withdraw depends on your plan. See [Plan](/knowledge-base/settings-and-logs#plan).
+
+## The fee chain
 
 Every collection record shows its **fee chain**: the rand received, the rate, the fee and the net amount credited. See [Finding a transaction](/knowledge-base/finding-a-transaction).
 
 ## How the rate works
 
-- The rand-to-dollar rate is **quoted per transaction**.
-- For a collection, the rate and the fee are **locked when the PIN is issued**. What you'll receive is fixed before your customer pays.
-- Each PIN shows its locked rate, fee and expected credit in its `rate_lock`, so you know what you'll receive before your customer pays.
+- The rand-to-dollar rate is **quoted per collection**. Each collection shows the rate applied to it.
+- The rate and the fee are **locked when the PIN is issued**. What you'll receive is fixed before your customer pays, and a later fee change doesn't affect a PIN already issued.
+- Each PIN shows its locked rate, fee and expected credit in its `rate_lock`.
 
 ## Changes to fees
 
-We give you notice before any fee goes up: **30 days** for a fee increase or a new fee, and **7 days** for a withdrawal fee increase. Changes in your favour can apply straight away.
+We give you **30 days' written notice** before any fee goes up or a new fee applies. Changes in your favour can apply straight away.

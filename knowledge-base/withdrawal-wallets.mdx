@@ -63,7 +63,7 @@ Send `POST /withdrawals` with the wallet's id and the amount.
 - If a withdrawal takes longer than usual, it stays **Submitted** (shown as **Delayed** in the dashboard) while Artery's team follows it up. You don't need to do anything.
 - If the coins come back after being sent, for example because the receiving wallet refused them, Artery matches them to your withdrawal and marks it **Returned**. The amount goes back to Available, the fee isn't refunded, and you receive `withdrawal.returned`.
 
-For example, if your withdrawal fee were $5, sending exactly $1,000 would take $1,005 from your balance, and $1,000 would arrive. Your actual fee is set in your agreement with Artery.
+For example, sending exactly $1,000 on Solana, where the fee is 0.5 USDT, takes $1,000.50 from your balance, and $1,000 arrives. See [Fees and rates](/knowledge-base/fees-and-rates#withdrawals) for each network's fee.
 
 See [Withdraw to a wallet](/api-reference/withdrawals/withdraw-to-a-wallet) in the API docs.
 
