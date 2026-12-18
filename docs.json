@@ -32,7 +32,7 @@
     "primary": {
       "type": "button",
       "label": "Create a sandbox account",
-      "href": "https://dashboard.artery.money/register"
+      "href": "https://sandbox.artery.money/register"
     }
   },
   "navigation": {
@@ -152,7 +152,8 @@
             "openapi": "api-reference/openapi.yaml",
             "pages": [
               "GET /funding/addresses",
-              "GET /funding/deposits"
+              "GET /funding",
+              "GET /funding/{id}"
             ]
           },
           {
@@ -171,7 +172,8 @@
             "openapi": "api-reference/openapi.yaml",
             "pages": [
               "POST /sandbox/collections/{collection_id}/pay",
-              "POST /sandbox/collections/{collection_id}/expire"
+              "POST /sandbox/collections/{collection_id}/expire",
+              "POST /sandbox/funding"
             ]
           },
           {
@@ -179,10 +181,10 @@
             "openapi": "api-reference/openapi.yaml",
             "pages": [
               "api-reference/webhooks",
-              "webhook deposit.confirmed",
-              "webhook deposit.expired",
-              "webhook deposit.voided",
-              "webhook deposit.settled",
+              "webhook collection.confirmed",
+              "webhook collection.expired",
+              "webhook collection.voided",
+              "webhook collection.settled",
               "webhook funding.received",
               "webhook funding.unmatched",
               "webhook withdrawal_destination.activated",
@@ -190,7 +192,8 @@
               "webhook withdrawal_destination.revoked",
               "webhook withdrawal.instructed",
               "webhook withdrawal.sent",
-              "webhook withdrawal.failed"
+              "webhook withdrawal.failed",
+              "webhook withdrawal.returned"
             ]
           },
           {
@@ -210,6 +213,30 @@
     {
       "source": "/",
       "destination": "/knowledge-base"
+    },
+    {
+      "source": "/api-reference/deposit-confirmed",
+      "destination": "/api-reference/collection-confirmed"
+    },
+    {
+      "source": "/api-reference/deposit-expired",
+      "destination": "/api-reference/collection-expired"
+    },
+    {
+      "source": "/api-reference/deposit-settled",
+      "destination": "/api-reference/collection-settled"
+    },
+    {
+      "source": "/api-reference/deposit-voided",
+      "destination": "/api-reference/collection-voided"
+    },
+    {
+      "source": "/api-reference/funding/list-your-deposit-addresses",
+      "destination": "/api-reference/funding/list-your-funding-addresses"
+    },
+    {
+      "source": "/api-reference/funding/list-your-stablecoin-deposits",
+      "destination": "/api-reference/funding/list-your-funding"
     }
   ]
 }
