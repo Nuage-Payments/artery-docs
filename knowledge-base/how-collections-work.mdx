@@ -25,7 +25,7 @@ A **collection** is rand paid by one of your customers, credited to you in US do
     Your customer pays the PIN through Lesaka EasyPay: in their banking app, or by card or cash at the till of a participating retailer. See [Ways to pay a PIN](#ways-to-pay-a-pin).
   </Step>
   <Step title="Easypay confirms the payment">
-    The net amount (after fees) lands in your **Pending** balance, and the collection is stamped with the date it's due to settle. Artery sends you a `deposit.confirmed` webhook.
+    The net amount (after fees) lands in your **Pending** balance, and the collection is stamped with the date it's due to settle. Artery sends you a `collection.confirmed` webhook.
   </Step>
   <Step title="Settlement">
     On the due date, the settlement batch moves the amount into **Available**, and the collection shows as **Settled**. See [Settlement timing](/knowledge-base/settlement-timing).
@@ -59,11 +59,11 @@ Your customer can pay a PIN in three ways. Whichever they choose, they pay the *
 
 ## Unpaid PINs
 
-An unpaid PIN **expires after 24 hours** and shows as **Expired**. The rate lock expires with it: nothing is converted, and nothing is owed. You receive a `deposit.expired` webhook.
+An unpaid PIN **expires after 24 hours** and shows as **Expired**. The rate lock expires with it: nothing is converted, and nothing is owed. You receive a `collection.expired` webhook.
 
 ## Cancelling a PIN
 
-If your customer changes their mind, cancel the PIN before it's paid, with [Cancel a PIN](/api-reference/pins/cancel-a-pin). It can no longer be paid, its status becomes **Voided**, and you receive a `deposit.voided` webhook. A PIN that's already paid or expired can't be cancelled.
+If your customer changes their mind, cancel the PIN before it's paid, with [Cancel a PIN](/api-reference/pins/cancel-a-pin). It can no longer be paid, its status becomes **Voided**, and you receive a `collection.voided` webhook. A PIN that's already paid or expired can't be cancelled.
 
 ## Limits
 
@@ -78,6 +78,6 @@ There's no Easypay in the sandbox, so nothing pays a PIN for you. You pay it you
    - **From the API:** send `POST /sandbox/collections/{collection_id}/pay`. See [Pay a test PIN](/api-reference/sandbox/pay-a-test-pin).
    - **From the dashboard:** click **Mark paid** on the PIN.
 
-A paid test PIN goes through the same steps as a real payment: it's credited at its locked rate and fee, gets its settlement date, and the same `deposit.*` webhooks fire, with the same payloads.
+A paid test PIN goes through the same steps as a real payment: it's credited at its locked rate and fee, gets its settlement date, and the same `collection.*` webhooks fire, with the same payloads.
 
-To test an unpaid PIN, expire it now instead of waiting 24 hours. Send `POST /sandbox/collections/{collection_id}/expire` (see [Expire a test PIN](/api-reference/sandbox/expire-a-test-pin)), or click **Expire** next to **Mark paid**. You receive the `deposit.expired` webhook.
+To test an unpaid PIN, expire it now instead of waiting 24 hours. Send `POST /sandbox/collections/{collection_id}/expire` (see [Expire a test PIN](/api-reference/sandbox/expire-a-test-pin)), or click **Expire** next to **Mark paid**. You receive the `collection.expired` webhook.

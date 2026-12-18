@@ -60,6 +60,8 @@ Send `POST /withdrawals` with the wallet's id and the amount.
 - **The amount is what the wallet receives**, in US cents. Artery's withdrawal fee, which covers the network cost, is **added on top**.
 - The amount plus the fee is moved to **Reserved** immediately, and leaves your balance when sent.
 - You receive `withdrawal.instructed`, then `withdrawal.sent` once it's on chain, or `withdrawal.failed` if it fails, in which case the reserved total goes back to Available.
+- If a withdrawal takes longer than usual, it stays **Submitted** (shown as **Delayed** in the dashboard) while Artery's team follows it up. You don't need to do anything.
+- If the coins come back after being sent, for example because the receiving wallet refused them, Artery matches them to your withdrawal and marks it **Returned**. The amount goes back to Available, the fee isn't refunded, and you receive `withdrawal.returned`.
 
 For example, if your withdrawal fee were $5, sending exactly $1,000 would take $1,005 from your balance, and $1,000 would arrive. Your actual fee is set in your agreement with Artery.
 

@@ -1,6 +1,6 @@
 ---
 title: "Sign-in and lockouts"
-description: "How two-factor sign-in works, what happens after rejected codes, and how a held account is released."
+description: "How email-link sign-in works, what happens after rejected codes, and how a held account is released."
 ---
 
 <iframe
@@ -13,8 +13,13 @@ description: "How two-factor sign-in works, what happens after rejected codes, a
 
 ## Signing in
 
-1. Enter your work email and password, then click **Continue**.
-2. Enter the six-digit code from your second factor.
+There's no password. To sign in:
+
+1. Enter your work email and click **Email me a sign-in link**.
+2. Open the link in that email. Each link works once; if it has expired, request a new one.
+3. On a live account, enter the six-digit code from your second factor. In the sandbox, the link is enough.
+
+If several organizations use your email, you choose which one to open.
 
 You can tick **Remember this browser for 30 days**. That only skips the code at sign-in. Creating or revoking an API key always asks for a fresh code, on every device.
 
@@ -33,7 +38,7 @@ To release a held account, reply to the email Artery sent you, quoting the refer
 
 A lock or a hold never touches your integration. API keys aren't sign-in credentials, so collections, settlement and withdrawals carry on as normal.
 
-<Warning>Artery will never ask you for a code, a password or an API key.</Warning>
+<Warning>Artery will never ask you for a sign-in link, a code or an API key.</Warning>
 
 ## Lost your second factor?
 

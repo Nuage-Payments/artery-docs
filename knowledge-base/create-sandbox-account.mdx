@@ -17,20 +17,23 @@ The sandbox lets you build and test your integration against simulated collectio
 
 <Steps>
   <Step title="Open the sign-up page">
-    Go to [dashboard.artery.money/register](https://dashboard.artery.money/register), or click **Create a sandbox account** on the sign-in page.
+    Go to [sandbox.artery.money/register](https://sandbox.artery.money/register), or click **Create an account** on the sign-in page.
   </Step>
   <Step title="Choose your country of incorporation">
     Pick the country where your company is **incorporated**, not where you collect. Artery collects in South Africa for every partner.
 
-    A few countries are marked **Not supported**, following Artery's published country list. If you choose one, you're told straight away and given a reference to quote.
+    A few countries are marked **Not supported**, following Artery's published country list. If you choose one, you're told straight away, and nothing is created.
   </Step>
   <Step title="Enter your company details">
-    Enter your registered company name, your work email and a password of at least twelve characters. Your work email becomes your login, and Artery only ever writes to that address.
+    Enter your registered company name and your work email, then click **Create the account**. Your work email becomes your login, and you become the account's **Owner**. There's no password: Artery signs you in with a link sent to that email.
 
     No documents are needed at this stage.
   </Step>
+  <Step title="Open the link in your email">
+    Artery emails you a link. Open it to confirm your email and create your sandbox. If it hasn't arrived after a few minutes, check your spam folder.
+  </Step>
   <Step title="Copy your write key">
-    Click **Create the account**. Your sandbox is ready, with a **read key** and a **write key**.
+    Your sandbox is ready, with a **read key** and a **write key**.
 
     <Warning>Copy the write key now. It's shown only once and is masked when you leave the screen.</Warning>
   </Step>
@@ -38,11 +41,11 @@ The sandbox lets you build and test your integration against simulated collectio
 
 ## What the sandbox gives you
 
-- A **$100,000 test balance** in Available, shown as one funding row, and **no real money**, so you can test safely. If you need more, ask [support@artery.money](mailto:support@artery.money) to top it up.
+- A **$100,000 test balance** in Available, shown as one funding row, and **no real money**, so you can test safely. To add more, use [Add test funding](/api-reference/sandbox/add-test-funding).
 - **Collections you can pay yourself.** Create a test PIN, then mark it paid from the dashboard or the API. See [Testing in the sandbox](/knowledge-base/how-collections-work#testing-in-the-sandbox).
 - **Withdrawals you can try at once.** A wallet you propose in the sandbox is approved straight away, with no review and no cooling-off. See [Withdrawal wallets](/knowledge-base/withdrawal-wallets#in-the-sandbox).
 - The **same webhooks** as live, with the same payloads, so you can build against every step.
-- No two-factor sign-in yet. You set it up when you go live.
+- No second factor. In the sandbox, the emailed link is enough to sign in. You set up a second factor when you request production access.
 
 ## Next steps
 
