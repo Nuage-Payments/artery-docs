@@ -38,7 +38,7 @@ tags:
   - name: Transactions
     description: Every movement on your account, and indicative rates.
   - name: Funding
-    description: Stablecoin deposit addresses and the deposits made to them.
+    description: Your stablecoin funding addresses and the funding you've sent to them.
   - name: Withdrawals
     description: Withdrawal wallets and withdrawals in stablecoin.
   - name: Sandbox
@@ -158,7 +158,7 @@ paths:
       summary: Cancel a PIN
       description: |
         Cancels one of your unpaid PINs, so it can no longer be paid. Its status becomes `VOIDED` and a
-        `deposit.voided` webhook fires. A PIN that is already paid, expired or cancelled can't be
+        `collection.voided` webhook fires. A PIN that is already paid, expired or cancelled can't be
         cancelled. Needs `pins:create` (or a write key).
       parameters:
         - name: collection_id
@@ -196,7 +196,7 @@ paths:
       description: |
         Pays one of your sandbox PINs, as if your customer had paid it through Easypay. It runs the
         same steps as a real payment: the collection is credited at its locked rate and fee, gets its
-        settlement date, and the `deposit.*` webhooks fire. Paying the same PIN again returns the
+        settlement date, and the `collection.*` webhooks fire. Paying the same PIN again returns the
         first result.
 
         Sandbox keys only, with the `pins:create` scope. With a live key, or on the live server, it
@@ -225,7 +225,7 @@ paths:
       summary: Expire a test PIN
       description: |
         Expires one of your unpaid sandbox PINs now, instead of waiting 24 hours, so you can test how
-        you handle an expired PIN. Its status becomes expired and the `deposit.expired` webhook fires.
+        you handle an expired PIN. Its status becomes expired and the `collection.expired` webhook fires.
         Expiring the same PIN again returns the first result.
 
         Sandbox keys only, with the `pins:create` scope. With a live key, or on the live server, it
@@ -246,6 +246,38 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { description: "The PIN is paid or cancelled, so it can't be expired." }
+
+  /sandbox/funding:
+    post:
+      tags: [Sandbox]
+      operationId: addTestFunding
+      summary: Add test funding
+      description: |
+        Adds test USDT to your sandbox balance, as if you had sent it to your funding address on that
+        network. Each call credits once: it creates one funding record (`fnd_…`), credits Available
+        1:1, and the `funding.received` webhook fires.
+
+        Sandbox write keys only. With a live key, or on the live server, it returns 404.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [network, amount]
+              properties:
+                network: { type: string, enum: [TRON, SOLANA, ETHEREUM] }
+                amount: { type: string, description: "USDT, as a decimal string with up to 6 decimals, for example \"250.00\". From 0.01 to 10,000,000." }
+            example: { network: TRON, amount: "250.00" }
+      responses:
+        "200":
+          description: The new funding record.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Funding" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
 
   /balance:
     get:
@@ -286,8 +318,8 @@ paths:
       operationId: listTransactions
       summary: List transactions
       description: |
-        Returns every movement on your account in one list, newest first: collections, stablecoin
-        deposits and withdrawals. Send `format=csv` to get the same page as CSV. Needs
+        Returns every movement on your account in one list, newest first: collections, funding
+        and withdrawals. Send `format=csv` to get the same page as CSV. Needs
         `transactions:read` (or a read key).
       parameters:
         - name: type
@@ -370,9 +402,9 @@ paths:
     get:
       tags: [Funding]
       operationId: listFundingAddresses
-      summary: List your deposit addresses
+      summary: List your funding addresses
       description: |
-        Returns your stablecoin deposit addresses and the asset/network pairs enabled for funding.
+        Returns your stablecoin funding addresses and the asset/network pairs enabled for funding.
         Addresses are requested in the dashboard and are never created over the API. Needs
         `funding:read` (or a read key).
       responses:
@@ -383,23 +415,49 @@ paths:
               schema: { $ref: "#/components/schemas/FundingAddressList" }
         "401": { $ref: "#/components/responses/Unauthorized" }
 
-  /funding/deposits:
+  /funding:
     get:
       tags: [Funding]
-      operationId: listFundingDeposits
-      summary: List your stablecoin deposits
-      description: Returns stablecoin deposits into your addresses, newest first. Needs `funding:read` (or a read key).
+      operationId: listFunding
+      summary: List your funding
+      description: |
+        Returns the stablecoin you've sent to your funding addresses, newest first. Each record's
+        `id` starts with `fnd_`. Needs `funding:read` (or a read key). `GET /funding/deposits`
+        still works until launch.
       parameters:
         - $ref: "#/components/parameters/Cursor"
         - $ref: "#/components/parameters/Limit"
       responses:
         "200":
-          description: A page of deposits.
+          description: A page of funding records.
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/FundingDepositList" }
+              schema: { $ref: "#/components/schemas/FundingList" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /funding/{id}:
+    get:
+      tags: [Funding]
+      operationId: getFunding
+      summary: Get one funding record
+      description: |
+        Returns one of your funding records by its `id`. Older ids that start `dep_` also work. Needs
+        `funding:read` (or a read key).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The funding record's `id`, for example `fnd_2326a639…`.
+          schema: { type: string }
+      responses:
+        "200":
+          description: The funding record.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Funding" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
 
   /destinations:
     get:
@@ -558,50 +616,50 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
 
 webhooks:
-  deposit.confirmed:
+  collection.confirmed:
     post:
-      summary: Deposit confirmed
-      description: Event `deposit.confirmed`. The collection is booked; the net amount is in Pending with its settlement due date.
+      summary: Collection confirmed
+      description: Event `collection.confirmed`. The collection is booked; the net amount is in Pending with its settlement due date.
       requestBody:
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/DepositConfirmedEvent" }
+            schema: { $ref: "#/components/schemas/CollectionConfirmedEvent" }
       responses:
         "200": { description: Acknowledge with any 2xx. }
-  deposit.expired:
+  collection.expired:
     post:
-      summary: Deposit expired
-      description: Event `deposit.expired`. An unpaid PIN passed its 24-hour expiry. Nothing was collected or converted.
+      summary: Collection expired
+      description: Event `collection.expired`. An unpaid PIN passed its 24-hour expiry. Nothing was collected or converted.
       requestBody:
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/DepositExpiredEvent" }
+            schema: { $ref: "#/components/schemas/CollectionExpiredEvent" }
       responses:
         "200": { description: Acknowledge with any 2xx. }
-  deposit.voided:
+  collection.voided:
     post:
-      summary: Deposit voided
-      description: Event `deposit.voided`. You cancelled an unpaid PIN; it can no longer be paid.
+      summary: Collection voided
+      description: Event `collection.voided`. You cancelled an unpaid PIN; it can no longer be paid.
       requestBody:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/PinEvent" }
       responses:
         "200": { description: Acknowledge with any 2xx. }
-  deposit.settled:
+  collection.settled:
     post:
-      summary: Deposit settled
-      description: Event `deposit.settled`. The collection's net amount moved from Pending to Available in a settlement batch.
+      summary: Collection settled
+      description: Event `collection.settled`. The collection's net amount moved from Pending to Available in a settlement batch.
       requestBody:
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/DepositSettledEvent" }
+            schema: { $ref: "#/components/schemas/CollectionSettledEvent" }
       responses:
         "200": { description: Acknowledge with any 2xx. }
   funding.received:
     post:
       summary: Funding received
-      description: Event `funding.received`. A stablecoin deposit was credited to Available.
+      description: Event `funding.received`. Stablecoin you sent was credited to Available.
       requestBody:
         content:
           application/json:
@@ -612,7 +670,7 @@ webhooks:
     post:
       summary: Funding not credited
       description: |
-        Event `funding.unmatched`. A stablecoin deposit reached Artery but wasn't credited (status
+        Event `funding.unmatched`. Stablecoin you sent reached Artery but wasn't credited (status
         `UNMATCHED` or `REJECTED`); `reason` says why. For USDC sent by mistake on Ethereum or Solana,
         `pending_review` is true: Artery checks it and credits it, and `funding.received` follows.
       requestBody:
@@ -678,6 +736,19 @@ webhooks:
     post:
       summary: Withdrawal failed
       description: Event `withdrawal.failed`. The withdrawal failed and the reserved total was released. See `failure_reason`.
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WithdrawalEvent" }
+      responses:
+        "200": { description: Acknowledge with any 2xx. }
+  withdrawal.returned:
+    post:
+      summary: Withdrawal returned
+      description: |
+        Event `withdrawal.returned`. A sent withdrawal came back, for example because the receiving
+        wallet refused it. Artery's team matched the returned coins to it: the amount is back in
+        Available and the fee is kept. `status` is `RETURNED`.
       requestBody:
         content:
           application/json:
@@ -786,7 +857,7 @@ components:
           type: string
           minLength: 1
           maxLength: 128
-          description: Your own reference, such as an order id. Echoed in `deposit.*` webhooks.
+          description: Your own reference, such as an order id. Echoed in `collection.*` webhooks.
 
     Pin:
       type: object
@@ -868,10 +939,10 @@ components:
     Transaction:
       type: object
       properties:
-        id: { type: string, description: "Starts with its type: `col_` (collection), `dep_` (stablecoin deposit) or `wdr_` (withdrawal)." }
+        id: { type: string, description: "Starts with its type: `col_` (collection), `fnd_` (funding) or `wdr_` (withdrawal)." }
         type: { type: string, enum: [COLLECTION, FUNDING, WITHDRAWAL] }
-        related_id: { type: string, description: "The record's own id: the PIN's `collection_id`, the deposit's or the withdrawal's `id`." }
-        partner_ref: { type: [string, "null"], description: Your reference; for a deposit, its transaction hash. }
+        related_id: { type: string, description: "The record's own id: the PIN's `collection_id`, the funding's or the withdrawal's `id`." }
+        partner_ref: { type: [string, "null"], description: Your reference; for funding, its transaction hash. }
         status: { type: string }
         market: { type: string }
         paid_at: { type: [string, "null"], format: date-time }
@@ -929,7 +1000,7 @@ components:
             properties:
               asset: { $ref: "#/components/schemas/Asset" }
               network: { $ref: "#/components/schemas/Network" }
-              minimum_deposit_minor: { type: integer, description: US cents. }
+              minimum_funding_minor: { type: integer, description: US cents. }
 
     FundingAddress:
       type: object
@@ -939,14 +1010,14 @@ components:
         network: { $ref: "#/components/schemas/Network" }
         address: { type: string }
         memo: { type: [string, "null"], description: Null on Tron, Solana and Ethereum. }
-        minimum_deposit_minor: { type: integer, description: US cents. }
+        minimum_funding_minor: { type: integer, description: US cents. }
         status: { type: string, enum: [ACTIVE] }
         created_at: { type: string, format: date-time }
 
-    FundingDeposit:
+    Funding:
       type: object
       properties:
-        id: { type: string }
+        id: { type: string, description: "Starts with `fnd_`. Older `dep_` ids still work on look-up." }
         status: { type: string, enum: [DETECTED, CREDITED, UNMATCHED, REJECTED] }
         reason: { type: [string, "null"], description: "Why it wasn't credited, for example `ROUTE_NOT_ENABLED`." }
         asset: { $ref: "#/components/schemas/Asset" }
@@ -959,12 +1030,12 @@ components:
         credited_at: { type: [string, "null"], format: date-time }
         resolved: { type: boolean }
 
-    FundingDepositList:
+    FundingList:
       type: object
       properties:
-        deposits:
+        items:
           type: array
-          items: { $ref: "#/components/schemas/FundingDeposit" }
+          items: { $ref: "#/components/schemas/Funding" }
         next_cursor: { type: [string, "null"] }
 
     DestinationStatus:
@@ -1026,13 +1097,16 @@ components:
         reference: { type: [string, "null"] }
         status:
           type: string
-          enum: [INSTRUCTED, SUBMITTING, SUBMITTED, SENT, FAILED, STUCK]
-          description: "`STUCK` means the outcome is unknown and Artery's team is resolving it."
+          enum: [INSTRUCTED, SUBMITTING, SUBMITTED, SENT, FAILED, RETURNED]
+          description: |
+            A withdrawal that takes longer than usual stays `SUBMITTED` while Artery's team follows it
+            up. `RETURNED` means the coins came back after being sent: the amount is back in Available,
+            and the fee is kept.
         tx_hash: { type: [string, "null"] }
         failure_reason:
           type: [string, "null"]
           description: |
-            Set once FAILED or STUCK. One of `destination_not_active`, `destination_not_whitelisted`,
+            Set once FAILED. One of `destination_not_active`, `destination_not_whitelisted`,
             `insufficient_provider_liquidity`, `provider_rejected`, `provider_failed`,
             `provider_failed_after_broadcast`, `outcome_unknown`, `dispatch_interrupted`,
             `submitted_too_long`, `resolved_by_staff`, `unknown`.
@@ -1040,6 +1114,7 @@ components:
         submitted_at: { type: [string, "null"], format: date-time }
         sent_at: { type: [string, "null"], format: date-time }
         failed_at: { type: [string, "null"], format: date-time }
+        returned_at: { type: [string, "null"], format: date-time }
 
     WithdrawalList:
       type: object
@@ -1081,7 +1156,7 @@ components:
                 status: { type: string, enum: [PAID] }
                 paid_at: { type: string, format: date-time }
 
-    DepositConfirmedEvent:
+    CollectionConfirmedEvent:
       allOf:
         - $ref: "#/components/schemas/EventBase"
         - type: object
@@ -1103,7 +1178,7 @@ components:
                 settlement_due_date: { type: string, format: date }
                 confirmed_at: { type: string, format: date-time }
 
-    DepositExpiredEvent:
+    CollectionExpiredEvent:
       allOf:
         - $ref: "#/components/schemas/EventBase"
         - type: object
@@ -1120,7 +1195,7 @@ components:
                 expires_at: { type: string, format: date-time }
                 expired_at: { type: string, format: date-time }
 
-    DepositSettledEvent:
+    CollectionSettledEvent:
       allOf:
         - $ref: "#/components/schemas/EventBase"
         - type: object
@@ -1143,7 +1218,7 @@ components:
         - $ref: "#/components/schemas/EventBase"
         - type: object
           properties:
-            data: { $ref: "#/components/schemas/FundingDeposit" }
+            data: { $ref: "#/components/schemas/Funding" }
 
     FundingUnmatchedEvent:
       allOf:
@@ -1152,7 +1227,7 @@ components:
           properties:
             data:
               allOf:
-                - $ref: "#/components/schemas/FundingDeposit"
+                - $ref: "#/components/schemas/Funding"
                 - type: object
                   properties:
                     pending_review: { type: boolean, description: True for USDC sent by mistake on Ethereum or Solana. }

@@ -5,14 +5,14 @@ description: "Events Artery sends as money moves, how to verify them, and how re
 
 <Note>The Artery API is in draft and may change before launch. Build against the sandbox, and check back here for changes.</Note>
 
-Artery sends a `POST` to your webhook endpoint for each event you subscribe to. You set up endpoints and choose events in your dashboard.
+Artery sends a `POST` to your webhook endpoint for each event you subscribe to. You set up endpoints and choose events in your dashboard, under **Build › Webhooks**.
 
 ## The envelope
 
 ```json
 {
   "id": "evt_3f9c…",
-  "type": "deposit.confirmed",
+  "type": "collection.confirmed",
   "created_at": "2026-09-16T11:42:07.000Z",
   "data": { }
 }
@@ -24,18 +24,19 @@ The event type is also in the `X-Artery-Event` header.
 
 | Event | Sent when |
 |---|---|
-| `deposit.confirmed` | The collection is booked. The net amount is in Pending, with its settlement due date. |
-| `deposit.expired` | An unpaid PIN passed its 24-hour expiry. |
-| `deposit.voided` | You cancelled an unpaid PIN. |
-| `deposit.settled` | A collection settled into Available. |
-| `funding.received` | A stablecoin deposit was credited to Available. |
-| `funding.unmatched` | A stablecoin deposit reached Artery but wasn't credited. `reason` says why. |
+| `collection.confirmed` | The collection is booked. The net amount is in Pending, with its settlement due date. |
+| `collection.expired` | An unpaid PIN passed its 24-hour expiry. |
+| `collection.voided` | You cancelled an unpaid PIN. |
+| `collection.settled` | A collection settled into Available. |
+| `funding.received` | Stablecoin you sent was credited to Available. |
+| `funding.unmatched` | Stablecoin you sent reached Artery but wasn't credited. `reason` says why. |
 | `withdrawal_destination.activated` | A wallet passed review and cooling-off, and can receive withdrawals. |
 | `withdrawal_destination.rejected` | Artery rejected a wallet you proposed. `rejection_reason_code` says why. |
 | `withdrawal_destination.revoked` | A wallet was removed. |
 | `withdrawal.instructed` | A withdrawal was accepted and its total reserved. |
 | `withdrawal.sent` | A withdrawal is on chain. |
 | `withdrawal.failed` | A withdrawal failed and its total was released. |
+| `withdrawal.returned` | A sent withdrawal came back. The amount is back in Available; the fee is kept. |
 
 An endpoint only receives the events you ticked for it. An unknown event name is refused with 400 `INVALID_WEBHOOK_EVENTS`, which lists the allowed names. When Artery adds a new event, tick it on your existing endpoints to start receiving it.
 
@@ -55,6 +56,23 @@ To verify it:
 2. Compute HMAC-SHA256 of `t + "." + raw request body`, using your endpoint's secret.
 3. Compare the hex result with `v1` using a constant-time comparison.
 4. Reject requests whose `t` is more than a few minutes old.
+
+## Rotating the secret
+
+You can rotate an endpoint's secret in the dashboard. The new secret is shown once. For the next 24 hours, each request carries two signatures, one with the new secret and one with the old:
+
+```
+X-Artery-Signature: t=1795377989,v1=<new>,v1=<old>
+```
+
+Accept a request if any `v1` matches, and switch your server to the new secret within those 24 hours. After that, only the new signature is sent.
+
+## Managing endpoints
+
+- **Who can change them.** On a live account, only the Owner adds, edits, rotates or removes an endpoint, and each change asks for a code from their second factor. In the sandbox, any member can.
+- **Deliveries.** Each endpoint shows its deliveries from the last 30 days, with the response code, and you can resend one.
+- **Test event.** In the sandbox, **Test** sends a sample `collection.confirmed` to the endpoint.
+- **Removing an endpoint** stops it at once, including any retries still waiting.
 
 ## Acknowledging and retries
 
