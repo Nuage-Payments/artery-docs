@@ -10,18 +10,18 @@ description: "API keys, scopes, sandbox and live, and the IP allowlist."
 Send your API key in the `Authorization` header on every request:
 
 ```bash
-curl https://api.artery.money/api/v1/artery/b2b/whoami \
+curl https://sandbox-api.artery.money/api/v1/artery/b2b/whoami \
   -H "Authorization: Bearer art_test_ro_..."
 ```
 
 Call `GET /whoami` first to check the key, its environment and its scopes.
 
-<Note>The example uses the live address. With a sandbox key, call `https://sandbox-api.artery.money/api/v1/artery/b2b` instead.</Note>
+<Note>The example uses the sandbox address. With a live key, call `https://api.artery.money/api/v1/artery/b2b` instead.</Note>
 
 ## Sandbox and live
 
 - **Sandbox keys** reach simulated money only. Sandbox read keys start `art_test_ro_` and write keys `art_test_rw_`. You get them when you [create a sandbox account](https://sandbox.artery.money/register).
-- **Live keys** are issued when your account is approved. See [Go live](/knowledge-base/go-live).
+- **Live keys** are available once your KYB is approved and your agreement is signed. See [Go live](/knowledge-base/go-live).
 
 A key only works in its own environment. A live key only works once your KYB is approved; before that, every call returns 403 `KYB_NOT_APPROVED`.
 

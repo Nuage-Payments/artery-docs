@@ -577,7 +577,7 @@ paths:
                 code: WITHDRAWAL_LIMIT_24H_EXCEEDED
                 message: This withdrawal would take you over your 24-hour limit.
         "503":
-          description: "`CUSTODY_DEPEG_BREAKER_ACTIVE`: withdrawals are paused while USDT is more than 2% away from $1."
+          description: "`CUSTODY_WITHDRAWALS_PAUSED`: withdrawals are paused for your account or for everyone."
     get:
       tags: [Withdrawals]
       operationId: listWithdrawals

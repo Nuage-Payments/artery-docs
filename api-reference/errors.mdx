@@ -40,7 +40,7 @@ When a request is refused, nothing is created: no PIN, no reservation, no withdr
 
 ## Other codes
 
-Some errors return a body with a `code`:
+Most of these return a body with a `code`:
 
 | Status | `code` | Meaning |
 |---|---|---|
@@ -48,7 +48,7 @@ Some errors return a body with a `code`:
 | 409 | `IDEMPOTENCY_CONFLICT` | The `Idempotency-Key` on `POST /pins` was already used with a different body. |
 | 409 | `PIN_NOT_VOIDABLE` | The PIN can't be cancelled: it's already paid, expired or cancelled. |
 | 503 | `route_unavailable` | PINs or rates aren't available right now. Nothing was created; try again later. |
-| `IP not allowed` | The request came from an address not on the key's allowlist. |
+| 403 | None: the `message` is `IP not allowed` | The request came from an address not on the key's allowlist. |
 
 ## Withdrawal refusals
 
@@ -71,9 +71,7 @@ Some errors return a body with a `code`:
 | 422 | `WITHDRAWAL_LIMIT_PER_TRANSACTION_EXCEEDED` | Above your limit per withdrawal. |
 | 422 | `WITHDRAWAL_LIMIT_24H_EXCEEDED` | Over your rolling 24-hour limit. |
 | 422 | `INSUFFICIENT_AVAILABLE_BALANCE` | Available doesn't cover the amount plus the fee. |
-| 503 | `CUSTODY_DEPEG_BREAKER_ACTIVE` | Withdrawals are paused while USDT is more than 2% away from $1. |
-
-Withdrawals can also be paused for your account or for everyone; the response says so.
+| 503 | `CUSTODY_WITHDRAWALS_PAUSED` | Withdrawals are paused for your account or for everyone. The message says which. |
 
 ## Withdrawal failures
 
