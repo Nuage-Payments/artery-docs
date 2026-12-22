@@ -96,8 +96,8 @@ A refused withdrawal is never created and nothing is reserved. The response says
 | `WITHDRAWAL_LIMIT_24H_EXCEEDED` | It would take you over your 24-hour limit. Try again later. |
 | `INSUFFICIENT_AVAILABLE_BALANCE` | Available doesn't cover the amount plus the fee. |
 | `CUSTODY_WITHDRAWAL_ROUTE_DISABLED` | Withdrawals on this network are switched off for now. |
-| `CUSTODY_DEPEG_BREAKER_ACTIVE` | Withdrawals are paused while USDT is more than 2% away from $1. Try again later. |
+| `CUSTODY_WITHDRAWALS_PAUSED` | Withdrawals are paused for your account or for everyone. The message says which. Try again later. |
 
-Withdrawals can also be paused for your account or for everyone; the response says so. See [Errors](/api-reference/errors) for the full list.
+See [Errors](/api-reference/errors) for the full list.
 
 <Warning>Withdrawals through the API need an API key with the `withdrawals:write` scope, which has to be granted on purpose, and that key only works from the IP addresses on its allowlist. See [Manage API keys](/knowledge-base/manage-api-keys).</Warning>
