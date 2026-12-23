@@ -49,6 +49,8 @@ Your customer can pay a PIN in three ways. Whichever they choose, they pay the *
   </Tab>
   <Tab title="Cash at a till">
     At the till of a participating retailer, they ask to pay an **EasyPay** bill, give the cashier the PIN, and pay the amount in cash. They keep the till slip as proof of payment.
+
+    Cash is limited to **R5,000 per payment**. For a larger PIN, they pay by card at the till or in their banking app.
   </Tab>
   <Tab title="Card at a till">
     The same as cash, but they pay with a debit or credit card (Visa or Mastercard) at the till.
@@ -68,6 +70,10 @@ If your customer changes their mind, cancel the PIN before it's paid, with [Canc
 ## Limits
 
 Each PIN is for **R100 to R100,000**. A smaller amount is refused with `AMOUNT_BELOW_MINIMUM` and a larger one with `AMOUNT_EXCEEDS_LIMIT`. Either way, no PIN is created.
+
+**Cash payments are limited to R5,000 each.** The limit is applied at the till, not by the API, so you can still create a larger PIN, but your customer can't pay it in cash.
+
+<Tip>Show the cash limit next to the PIN in your app, so customers with a larger amount know to pay by card at the till or in their banking app.</Tip>
 
 ## Testing in the sandbox
 
