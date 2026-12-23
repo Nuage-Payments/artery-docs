@@ -605,6 +605,7 @@ paths:
         - name: id
           in: path
           required: true
+          description: "The withdrawal's `id`, for example `wdr_8f0c23e6…`. Older ids without the prefix still work."
           schema: { type: string }
       responses:
         "200":
@@ -1086,7 +1087,7 @@ components:
     Withdrawal:
       type: object
       properties:
-        id: { type: string }
+        id: { type: string, description: "Artery's id for the withdrawal. Starts with `wdr_`, in API responses and in every `withdrawal.*` webhook." }
         destination_id: { type: string }
         asset: { $ref: "#/components/schemas/Asset" }
         network: { $ref: "#/components/schemas/Network" }
