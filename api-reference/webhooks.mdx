@@ -70,7 +70,7 @@ Accept a request if any `v1` matches, and switch your server to the new secret w
 ## Managing endpoints
 
 - **Who can change them.** On a live account, only the Owner adds, edits, rotates or removes an endpoint, and each change asks for a code from their second factor. In the sandbox, any member can.
-- **Deliveries.** Each endpoint shows its deliveries from the last 30 days, with the response code, and you can resend one.
+- **Deliveries.** Each endpoint shows its deliveries from the last 30 days, with the response code, and you can resend a failed one.
 - **Test event.** In the sandbox, **Test** sends a sample `collection.confirmed` to the endpoint.
 - **Removing an endpoint** stops it at once, including any retries still waiting.
 
@@ -78,4 +78,10 @@ Accept a request if any `v1` matches, and switch your server to the new secret w
 
 Reply with any 2xx status within 15 seconds. Otherwise Artery retries up to 8 attempts in total, starting 30 seconds apart and doubling each time.
 
-One endpoint never receives the same event twice, but de-duplicate on `id` anyway.
+You can receive the same event more than once, for example if your server handled it but answered too slowly, or if you resend a failed one from the dashboard. De-duplicate on `id`.
+
+## Late and out-of-order events
+
+If your server doesn't answer, Artery retries, so an event can arrive late, or after a newer one. For example, a retried `withdrawal.instructed` can arrive after `withdrawal.sent`.
+
+Don't rely on the order in which events arrive. Before you act on one, check the current status with [Get a PIN](/api-reference/pins/get-a-pin) or [Get a withdrawal](/api-reference/withdrawals/get-a-withdrawal).

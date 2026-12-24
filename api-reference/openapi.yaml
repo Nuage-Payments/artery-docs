@@ -1131,7 +1131,7 @@ components:
       properties:
         id:
           type: string
-          description: Unique per event. One endpoint never gets the same event twice, but de-duplicate on `id` anyway.
+          description: Unique per event. You can receive the same event more than once, so de-duplicate on `id`.
         type: { type: string }
         created_at: { type: string, format: date-time }
 
