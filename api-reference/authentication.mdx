@@ -21,11 +21,11 @@ Call `GET /whoami` first to check the key, its environment and its scopes.
 ## Sandbox and live
 
 - **Sandbox keys** reach simulated money only. Sandbox read keys start `art_test_ro_` and write keys `art_test_rw_`. You get them when you [create a sandbox account](https://sandbox.artery.money/register).
-- **Live keys** are available once your KYB is approved and your agreement is signed. See [Go live](/knowledge-base/go-live).
+- **Live keys** are available once your KYB is approved, your agreement is signed, and Artery finishes setting up your live account. See [Go live](/knowledge-base/go-live).
 
-A key only works in its own environment. A live key only works once your KYB is approved; before that, every call returns 403 `KYB_NOT_APPROVED`.
+A key only works in its own environment. A live key only works once your KYB is approved and your agreement is signed; before that, every call returns 403 `KYB_NOT_APPROVED` or `AGREEMENT_NOT_SIGNED`. Creating a live key before setup finishes returns 403 `PARTNER_NOT_PROVISIONED`.
 
-The sandbox comes with a $100,000 test balance. You pay or expire your own test PINs with [Pay a test PIN](/api-reference/sandbox/pay-a-test-pin) and [Expire a test PIN](/api-reference/sandbox/expire-a-test-pin), add more test USDT with [Add test funding](/api-reference/sandbox/add-test-funding), and a wallet you propose is approved at once. See [Create your sandbox account](/knowledge-base/create-sandbox-account).
+The sandbox comes with a $100,000 test balance. You pay or expire your own test PINs with [Pay a test PIN](/api-reference/sandbox/pay-a-test-pin) and [Expire a test PIN](/api-reference/sandbox/expire-a-test-pin), simulate payment edge cases with [Simulate a payment edge case](/api-reference/sandbox/simulate-a-payment-edge-case), add more test USDT with [Add test funding](/api-reference/sandbox/add-test-funding), and a wallet you propose is approved at once. See [Create your sandbox account](/knowledge-base/create-sandbox-account).
 
 ## Scopes
 
@@ -42,7 +42,7 @@ Each key carries scopes. A read key covers every `:read` scope, and a write key 
 | `withdrawals:read` | List and fetch withdrawals |
 | `withdrawals:write` | Create withdrawals and remove wallets. **Must be granted explicitly**, and the key must have an IP allowlist. |
 
-Any read scope lets a key fetch [indicative rates](/api-reference/transactions/get-indicative-rates).
+Any read scope lets a key fetch [indicative rates](/api-reference/transactions/get-indicative-rates). Unknown or empty scope lists are refused with 400 `UNKNOWN_API_KEY_SCOPE` when creating a key.
 
 ## IP allowlist
 

@@ -247,6 +247,54 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { description: "The PIN is paid or cancelled, so it can't be expired." }
 
+  /sandbox/collections/{collection_id}/simulate:
+    post:
+      tags: [Sandbox]
+      operationId: simulateTestPinScenario
+      summary: Simulate a payment edge case
+      description: |
+        Simulates an Easypay payment edge case on one of your sandbox collections so you can test
+        how your integration handles holds, exceptions, and reversals.
+
+        Sandbox keys only, with the `pins:create` scope. With a live key, or on the live server, it
+        returns 404.
+      parameters:
+        - name: collection_id
+          in: path
+          required: true
+          description: The test PIN's `collection_id`, for example `col_00000123`.
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [scenario]
+              properties:
+                scenario:
+                  type: string
+                  enum: [late, voided, wrong_amount, no_date, reversed]
+                  description: The payment edge case to simulate.
+                amount_cents:
+                  type: integer
+                  description: Optional rand amount in cents for `wrong_amount`. Defaults to R10 less than the PIN amount.
+      responses:
+        "200":
+          description: The simulated scenario result and updated collection.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  scenario: { type: string, enum: [late, voided, wrong_amount, no_date, reversed] }
+                  collection: { $ref: "#/components/schemas/Pin" }
+                  settlement_held_reason: { type: [string, "null"] }
+                  worklist_exception_created: { type: boolean }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
   /sandbox/funding:
     post:
       tags: [Sandbox]
@@ -657,6 +705,16 @@ webhooks:
             schema: { $ref: "#/components/schemas/CollectionSettledEvent" }
       responses:
         "200": { description: Acknowledge with any 2xx. }
+  collection.reversed:
+    post:
+      summary: Collection reversed
+      description: Event `collection.reversed`. A confirmed payment reversal was completed and the net amount was debited from your Pending (or Available) balance.
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CollectionReversedEvent" }
+      responses:
+        "200": { description: Acknowledge with any 2xx. }
   funding.received:
     post:
       summary: Funding received
@@ -867,7 +925,7 @@ components:
         pin: { type: string, description: The 20-digit Easypay number your customer pays. }
         amount_cents: { type: integer, description: Rand amount in cents. }
         currency: { type: string, enum: [ZAR] }
-        status: { type: string, enum: [UNPAID, PAID, EXPIRED, VOIDED] }
+        status: { type: string, enum: [UNPAID, PAID, EXPIRED, VOIDED, REVERSED] }
         is_reusable: { type: boolean }
         min_amount_cents: { type: [integer, "null"], description: Reusable PINs only. }
         max_amount_cents: { type: [integer, "null"], description: Reusable PINs only. }
@@ -1213,6 +1271,26 @@ components:
                 settled_at: { type: string, format: date-time }
                 batch_id: { type: string }
                 journal_entry_id: { type: string }
+
+    CollectionReversedEvent:
+      allOf:
+        - $ref: "#/components/schemas/EventBase"
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                pin_id: { type: string }
+                pin: { type: string }
+                partner_ref: { type: [string, "null"] }
+                status: { type: string, enum: [REVERSED] }
+                currency: { type: string }
+                zar_amount_minor: { type: integer }
+                usd_gross_minor: { type: integer }
+                usd_fee_minor: { type: integer }
+                usd_net_minor: { type: integer }
+                reversed_at: { type: string, format: date-time }
+                reason: { type: string }
 
     FundingEvent:
       allOf:

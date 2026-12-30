@@ -44,7 +44,10 @@ Most of these return a body with a `code`:
 
 | Status | `code` | Meaning |
 |---|---|---|
+| 400 | `UNKNOWN_API_KEY_SCOPE` | One or more scopes are unknown or unsupported, or the scope list is empty. |
 | 403 | `KYB_NOT_APPROVED` | A live key was used, or a live wallet proposed, before your KYB is approved. |
+| 403 | `PARTNER_NOT_PROVISIONED` | A live key was created before Artery finished setting up your live account. |
+| 403 | `TWO_FACTOR_RESET_COOLDOWN` | New API keys and new withdrawal wallets are paused for 24 hours after a two-factor reset. |
 | 409 | `IDEMPOTENCY_CONFLICT` | The `Idempotency-Key` on `POST /pins` was already used with a different body. |
 | 409 | `PIN_NOT_VOIDABLE` | The PIN can't be cancelled: it's already paid, expired or cancelled. |
 | 503 | `route_unavailable` | PINs or rates aren't available right now. Nothing was created; try again later. |
