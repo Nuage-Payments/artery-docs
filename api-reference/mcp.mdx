@@ -1,0 +1,143 @@
+---
+title: "MCP server"
+description: "Connect AI assistants to the Artery API with @artery-money/mcp."
+---
+
+<Note>The Artery API is in draft and may change before launch. Build against the sandbox, and check back here for changes.</Note>
+
+Model Context Protocol (MCP) is an open standard that lets AI assistants call external tools in a structured way. Artery publishes [`@artery-money/mcp`](https://www.npmjs.com/package/@artery-money/mcp) so you can connect Antigravity, Cursor, Claude Desktop, or Claude Code directly to your Artery account.
+
+The server runs locally on your machine over standard input/output (stdio). Your API key never leaves your machine, and it is never written to logs.
+
+## Quickstart
+
+You need **Node.js 22 or newer** and an Artery API key. Create a free sandbox key at [sandbox.artery.money/register](https://sandbox.artery.money/register) if you don't have one yet.
+
+### Antigravity, Cursor, or Claude Desktop
+
+Add `@artery-money/mcp` to your client's MCP configuration file:
+
+```json
+{
+  "mcpServers": {
+    "artery-sandbox": {
+      "command": "npx",
+      "args": ["-y", "@artery-money/mcp"],
+      "env": {
+        "ARTERY_API_KEY": "art_test_rw_your_sandbox_key"
+      }
+    },
+    "artery-live-readonly": {
+      "command": "npx",
+      "args": ["-y", "@artery-money/mcp"],
+      "env": {
+        "ARTERY_API_KEY": "art_live_ro_your_live_readonly_key",
+        "ARTERY_MCP_READ_ONLY": "true"
+      }
+    }
+  }
+}
+```
+
+### Claude Code
+
+```bash
+claude mcp add artery-sandbox \
+  -e ARTERY_API_KEY="art_test_rw_your_sandbox_key" \
+  -- npx -y @artery-money/mcp
+```
+
+### MCP Inspector
+
+To explore tools, resources, and prompts in your browser before connecting an AI client:
+
+```bash
+ARTERY_API_KEY="art_test_rw_your_sandbox_key" \
+  npx @modelcontextprotocol/inspector npx -y @artery-money/mcp
+```
+
+## Environment variables
+
+| Variable | Required | Default | Description |
+|---|---|---|---|
+| `ARTERY_API_KEY` | Yes | — | Your Artery API key. Sandbox keys (`art_test_*`) route to the sandbox server. Live keys (`art_live_*`) route to the live server. |
+| `ARTERY_MCP_READ_ONLY` | No | `false` | Set to `true` to hide PIN write and sandbox tools even if you pass a write key. |
+| `ARTERY_API_BASE_URL` | No | Automatic | Optional override for the API base URL. |
+
+## Tool availability
+
+The server inspects your key prefix and registers only the tools that match your mode:
+
+| Key or setting | Read tools (11) | PIN write tools (2) | Sandbox tools (4) | Total |
+|---|---|---|---|---|
+| `art_test_ro_*` | Yes | No | No | **11** |
+| `art_test_rw_*` | Yes | Yes | Yes | **17** |
+| `art_live_ro_*` | Yes | No | No | **11** |
+| `art_live_rw_*` | Yes | Yes | No | **13** |
+| Any key with `ARTERY_MCP_READ_ONLY=true` | Yes | No | No | **11** |
+
+## Available tools
+
+### Read-only tools (11)
+
+| Tool | Endpoint | Description |
+|---|---|---|
+| `artery_whoami` | `GET /whoami` | Check your organization, environment, and scopes. |
+| `artery_get_balance` | `GET /balance` | Fetch your balance in US cents and upcoming settlements. |
+| `artery_get_rates` | `GET /rates` | Fetch the indicative USD/ZAR buy rate and collection fee lines. |
+| `artery_get_pin` | `GET /pins/{collection_id}` | Look up an Easypay PIN and its status. |
+| `artery_list_transactions` | `GET /transactions` | Filter collections, funding, and withdrawals, or return raw CSV. |
+| `artery_list_funding_addresses` | `GET /funding/addresses` | List your stablecoin funding addresses and enabled routes. |
+| `artery_list_funding` | `GET /funding` | List your funding records with cursor pagination. |
+| `artery_get_funding` | `GET /funding/{id}` | Fetch one funding record by `fnd_` id. |
+| `artery_list_destinations` | `GET /destinations` | List your withdrawal wallets (read-only). |
+| `artery_list_withdrawals` | `GET /withdrawals` | List your withdrawals with cursor pagination (read-only). |
+| `artery_get_withdrawal` | `GET /withdrawals/{id}` | Fetch one withdrawal record by `wdr_` id (read-only). |
+
+### PIN write tools (2)
+
+Registered only for write keys when `ARTERY_MCP_READ_ONLY` is not `true`:
+
+| Tool | Endpoint | Description |
+|---|---|---|
+| `artery_create_pin` | `POST /pins` | Create a PIN in integer rand cents. Auto-generates an `Idempotency-Key` if you omit one. |
+| `artery_void_pin` | `POST /pins/{collection_id}/void` | Cancel an unpaid PIN. |
+
+### Sandbox simulation tools (4)
+
+Registered only for sandbox write keys when `ARTERY_MCP_READ_ONLY` is not `true`:
+
+| Tool | Endpoint | Description |
+|---|---|---|
+| `artery_sandbox_pay_pin` | `POST /sandbox/collections/{collection_id}/pay` | Simulate paying a test PIN. |
+| `artery_sandbox_expire_pin` | `POST /sandbox/collections/{collection_id}/expire` | Expire a test PIN immediately. |
+| `artery_sandbox_simulate_pin` | `POST /sandbox/collections/{collection_id}/simulate` | Simulate payment edge cases (`late`, `voided`, `wrong_amount`, `no_date`, `reversed`). |
+| `artery_sandbox_add_funding` | `POST /sandbox/funding` | Add test USDT funding on `TRON`, `SOLANA`, or `ETHEREUM`. |
+
+### Resources and prompts
+
+- **Resources:** `artery://conventions` (minor-unit and id rules) and `artery://capabilities` (active environment, enabled tool groups, and excluded operations).
+- **Prompts:** `artery_sandbox_smoke_test`, `artery_investigate_transaction`, and `artery_daily_treasury_brief`.
+
+## Minor-unit safeguards
+
+Artery expects integer minor units (cents) on PINs, balances, and withdrawals, and decimal strings on sandbox USDT funding. See [Conventions](/api-reference/conventions) for details.
+
+The MCP server validates amount formats before sending a request, and includes a `_mcp_summary` object with formatted rand and dollar strings alongside the raw API JSON in `data`.
+
+## What is excluded by design
+
+The following operations are **never registered in any mode**, even if your API key carries those scopes:
+
+- `POST /withdrawals` — AI assistants cannot initiate stablecoin withdrawals.
+- `DELETE /destinations/{id}` and `POST /destinations/{id}/revoke` — AI assistants cannot remove withdrawal wallets.
+- Dashboard and admin actions (such as managing API keys, webhooks, or wallet proposals) stay in your dashboard.
+
+To withdraw funds or remove a wallet over the API, call those endpoints directly from a backend service using a key with `withdrawals:write` and an IP allowlist. See [Authentication](/api-reference/authentication).
+
+## Example prompts
+
+- *"Check my Artery key with whoami, fetch the current indicative USD/ZAR rate, and show our balance and next settlement date."*
+- *"Create a R1,850 sandbox PIN with `partner_ref` `demo-01`, simulate paying it, and verify the new pending balance."*
+- *"Create a R1,000 test PIN and simulate a `wrong_amount` payment for R950. Explain the result."*
+- *"Export our last 10 transactions as CSV."*

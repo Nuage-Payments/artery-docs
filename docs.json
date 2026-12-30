@@ -113,7 +113,8 @@
             "pages": [
               "api-reference/index",
               "api-reference/authentication",
-              "api-reference/conventions"
+              "api-reference/conventions",
+              "api-reference/mcp"
             ]
           },
           {
