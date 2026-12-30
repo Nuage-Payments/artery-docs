@@ -173,6 +173,7 @@
             "pages": [
               "POST /sandbox/collections/{collection_id}/pay",
               "POST /sandbox/collections/{collection_id}/expire",
+              "POST /sandbox/collections/{collection_id}/simulate",
               "POST /sandbox/funding"
             ]
           },
@@ -185,6 +186,7 @@
               "webhook collection.expired",
               "webhook collection.voided",
               "webhook collection.settled",
+              "webhook collection.reversed",
               "webhook funding.received",
               "webhook funding.unmatched",
               "webhook withdrawal_destination.activated",

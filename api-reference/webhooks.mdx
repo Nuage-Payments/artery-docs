@@ -28,6 +28,7 @@ The event type is also in the `X-Artery-Event` header.
 | `collection.expired` | An unpaid PIN passed its 24-hour expiry. |
 | `collection.voided` | You cancelled an unpaid PIN. |
 | `collection.settled` | A collection settled into Available. |
+| `collection.reversed` | A payment reversal was confirmed and the net amount was debited from your Pending (or Available) balance. |
 | `funding.received` | Stablecoin you sent was credited to Available. |
 | `funding.unmatched` | Stablecoin you sent reached Artery but wasn't credited. `reason` says why. |
 | `withdrawal_destination.activated` | A wallet passed review and cooling-off, and can receive withdrawals. |
