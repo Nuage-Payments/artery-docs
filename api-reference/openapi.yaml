@@ -541,7 +541,7 @@ paths:
         Removes one of your wallets at once, so it can no longer receive withdrawals, and fires
         `withdrawal_destination.revoked`. Removing a wallet is never restricted; adding one is done in
         the dashboard only. Also served as `POST /destinations/{id}/revoke`. Needs `withdrawals:write`,
-        and the key must have an IP allowlist.
+        and a live key must have an IP allowlist. Sandbox keys don't need one.
       parameters:
         - name: id
           in: path
@@ -580,8 +580,9 @@ paths:
 
         The amount must fit your plan's limits per withdrawal and per 24 hours.
 
-        Needs the `withdrawals:write` scope, which a generic write key doesn't include, and the key
-        must have an IP allowlist. The account's Owner can also withdraw from the dashboard.
+        Needs the `withdrawals:write` scope, which a generic write key doesn't include. A live key
+        must also have an IP allowlist; sandbox keys don't need one. The account's Owner can also
+        withdraw from the dashboard.
       parameters:
         - name: Idempotency-Key
           in: header

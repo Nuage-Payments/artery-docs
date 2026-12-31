@@ -40,13 +40,18 @@ Each key carries scopes. A read key covers every `:read` scope, and a write key 
 | `funding:read` | List your funding addresses and funding |
 | `destinations:read` | List withdrawal wallets |
 | `withdrawals:read` | List and fetch withdrawals |
-| `withdrawals:write` | Create withdrawals and remove wallets. **Must be granted explicitly**, and the key must have an IP allowlist. |
+| `withdrawals:write` | Create withdrawals and remove wallets. **Must be granted explicitly**, and a live key must have an IP allowlist. |
 
 Any read scope lets a key fetch [indicative rates](/api-reference/transactions/get-indicative-rates). Unknown or empty scope lists are refused with 400 `UNKNOWN_API_KEY_SCOPE` when creating a key.
 
 ## IP allowlist
 
-A key with an IP allowlist only works from those addresses. A key with `withdrawals:write` must have one, or it's refused on every request. You manage allowlists in your dashboard, and every change asks for your second factor.
+A key with an IP allowlist only works from those addresses.
+
+- **Live:** every write key must have one, with or without `withdrawals:write`. Creating a live write key without an allowlist returns 400 `IP_ALLOWLIST_REQUIRED`.
+- **Sandbox:** keys don't need one, so you can test from any address.
+
+You manage allowlists in your dashboard, and every change asks for your second factor.
 
 ## Keys aren't sign-in credentials
 
