@@ -21,7 +21,7 @@ API keys connect your systems to Artery. You manage them under **API keys** in y
 |---|---|
 | **Read key** | Fetch balances, transactions and rates. |
 | **Write key** | Everything a read key can, plus create PINs. |
-| **Withdrawal key** | A key with the `withdrawals:write` scope, granted on purpose. It can send money out, so it must have an IP allowlist. |
+| **Withdrawal key** | A key with the `withdrawals:write` scope, granted on purpose. It can send money out. |
 
 Payouts appear in the list of permissions but **aren't active yet**. See [Payouts](/knowledge-base/payouts).
 
@@ -44,7 +44,9 @@ Use the **Sandbox / Live** switch at the top of the page to manage each set of k
   </Step>
 </Steps>
 
-A write key only works from the IP addresses on your **allowlist**, and withdrawals made with it can only reach wallets Artery has approved.
+A **live** write key must have an IP **allowlist**, and only works from the addresses on it. You can't create one without it. Sandbox keys don't need an allowlist.
+
+Withdrawals made with a key can only reach wallets Artery has approved.
 
 ## Rotate a key
 

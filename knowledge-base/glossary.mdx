@@ -87,7 +87,7 @@ Artery uses a small set of words, and always in the same sense, across the dashb
 | Term | What it means | In the API |
 |---|---|---|
 | **API key** | The credential your systems use to call Artery. A **read key** fetches data; a **write key** can also create PINs; a **withdrawal key** has the `withdrawals:write` scope and can send money out. See [Manage API keys](/knowledge-base/manage-api-keys). | `art_live_…`, `art_test_…` |
-| **IP allowlist** | The addresses a write or withdrawal key will accept requests from. | |
+| **IP allowlist** | The addresses a live write key accepts requests from. Every live write key must have one; sandbox keys don't need one. | |
 | **Webhook** | A message Artery sends to your server when something happens, such as a collection being paid. See [Webhooks](/api-reference/webhooks). | |
 | **Transaction id** | Artery's id for one record. In the transaction list it starts with its type: `col_` for a collection, `fnd_` for funding, `wdr_` for a withdrawal. A PIN's own id is its eight-digit `collection_id`. | `id`, `collection_id` |
 | **Your reference** | Your own id for a PIN or a withdrawal. Artery echoes it in webhooks, transactions and statements. | `partner_ref`, `reference` |
