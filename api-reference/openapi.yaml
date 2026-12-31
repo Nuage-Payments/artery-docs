@@ -382,12 +382,12 @@ paths:
         - name: from
           in: query
           required: false
-          description: Earliest business date, `YYYY-MM-DD`.
+          description: Earliest business date (UTC), `YYYY-MM-DD`.
           schema: { type: string, format: date }
         - name: to
           in: query
           required: false
-          description: Latest business date, `YYYY-MM-DD`.
+          description: Latest business date (UTC), `YYYY-MM-DD`.
           schema: { type: string, format: date }
         - name: cursor
           in: query
@@ -930,8 +930,8 @@ components:
         min_amount_cents: { type: [integer, "null"], description: Reusable PINs only. }
         max_amount_cents: { type: [integer, "null"], description: Reusable PINs only. }
         label: { type: [string, "null"], description: Reusable PINs only. }
-        total_collected_cents: { type: integer }
-        payment_count: { type: integer }
+        total_collected_cents: { type: integer, description: Rand cents paid on this PIN so far. `0` until it's paid. }
+        payment_count: { type: integer, description: Payments received on this PIN. `1` once a single-use PIN is paid. }
         created_at: { type: string, format: date-time }
         expires_at: { type: string, format: date-time }
         paid_at: { type: [string, "null"], format: date-time }
@@ -960,10 +960,10 @@ components:
         code: { type: string }
         description: { type: string }
         fee_type: { type: string }
-        percent: { type: number }
+        percent: { type: number, description: "The percentage part of the fee: `2.9` means 2.9%." }
         flat_fee_zar_cents: { type: integer }
-        amount_zar_cents: { type: integer }
-        amount_usd_cents: { type: integer }
+        amount_zar_cents: { type: integer, description: "The whole fee in rand cents, including the fixed part converted at the locked rate." }
+        amount_usd_cents: { type: integer, description: The whole fee in US cents. }
 
     Balance:
       type: object
@@ -1006,8 +1006,8 @@ components:
         market: { type: string }
         paid_at: { type: [string, "null"], format: date-time }
         confirmed_at: { type: [string, "null"], format: date-time }
-        business_date: { type: string, format: date }
-        settlement_due_date: { type: [string, "null"], format: date }
+        business_date: { type: string, format: date, description: A UTC date. }
+        settlement_due_date: { type: [string, "null"], format: date, description: A UTC date. }
         amount_zar_cents: { type: [integer, "null"] }
         rate: { type: [string, "null"] }
         gross_cents: { type: integer }
