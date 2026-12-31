@@ -75,6 +75,28 @@ An unpaid PIN **expires after 24 hours** and shows as **Expired**. The rate lock
 
 If your customer changes their mind, cancel the PIN before it's paid, with [Cancel a PIN](/api-reference/pins/cancel-a-pin). It can no longer be paid, its status becomes **Voided**, and you receive a `collection.voided` webhook. A PIN that's already paid or expired can't be cancelled.
 
+## Payments Artery checks
+
+Most payments are credited automatically. Artery checks a payment first when something about it doesn't match the PIN:
+
+| What happened | If Artery accepts the payment |
+|---|---|
+| It was paid after the PIN **expired**, or after you **cancelled** it | It's credited like any other collection. |
+| The **amount is different** from the PIN | You're credited for the amount received, and the fee is worked out on that amount. |
+| The same PIN was **paid twice** | The first payment isn't affected. The second becomes a separate collection, with its own `collection_id` and settlement date, and the same reference as the first. |
+
+You receive `collection.confirmed` when the payment is credited. So a collection you saw as **Expired** or **Voided** can still become paid later.
+
+<Tip>Match collections on `collection_id`, not only on your own reference. If a PIN is paid twice, two collections carry the same reference.</Tip>
+
+### Reversed payments
+
+Rarely, a payment is **taken back** after it was credited. The collection shows as **On hold** while Artery checks it. If the reversal is confirmed:
+
+- The collection becomes **Reversed** and won't settle.
+- The net amount leaves your **Pending** balance, or **Available** if it had already settled. Artery doesn't keep its fee.
+- Your next daily [statement](/knowledge-base/statements) shows a **Reversal** line.
+
 ## Limits
 
 Each PIN is for **R100 to R100,000**. A smaller amount is refused with `AMOUNT_BELOW_MINIMUM` and a larger one with `AMOUNT_EXCEEDS_LIMIT`. Either way, no PIN is created.
@@ -95,3 +117,17 @@ There's no Easypay in the sandbox, so nothing pays a PIN for you. You pay it you
 A paid test PIN goes through the same steps as a real payment: it's credited at its locked rate and fee, gets its settlement date, and the same `collection.*` webhooks fire, with the same payloads.
 
 To test an unpaid PIN, expire it now instead of waiting 24 hours. Send `POST /sandbox/collections/{collection_id}/expire` (see [Expire a test PIN](/api-reference/sandbox/expire-a-test-pin)), or click **Expire** next to **Mark paid**. You receive the `collection.expired` webhook.
+
+### Payments that go wrong
+
+You can also test the payments Artery checks. On an unpaid test PIN under **Transactions**, open the **Simulate…** menu and choose one:
+
+- **Late payment**
+- **Voided payment**
+- **Wrong amount**
+- **No payment date**
+- **Reversal**
+
+On a test collection that's already paid, click **Simulate reversal**.
+
+As in live, the payment then waits for Artery to check it, so it isn't credited straight away. To have one released, or a reversal confirmed, email [support@artery.money](mailto:support@artery.money) with its transaction id.

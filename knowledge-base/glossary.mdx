@@ -57,8 +57,9 @@ Artery uses a small set of words, and always in the same sense, across the dashb
 | **Settlement** | When a paid collection moves from Pending into Available. | `collection.settled` |
 | **Settlement schedule** | How often you settle (daily or weekly) and how many business days after payment. Set when you go live. See [Settlement timing](/knowledge-base/settlement-timing). | `settlement_schedule` |
 | **Settlement due date** | The date a collection will settle, stamped when it's paid. It never moves later. | |
-| **Settlement batch** | One run of settlement, which moves a group of collections into Available together. Every statement line shows its batch. | `batch_id` |
+| **Settlement batch** | One run of settlement, which moves a group of collections into Available together. The `collection.settled` webhook and your daily statement carry its id. | `batch_id` |
 | **On hold** | A single collection Artery is checking. Settlement skips it until it's released. | |
+| **Reversed** | A collection whose payment was taken back after it was credited. The net amount leaves your balance. See [Payments Artery checks](/knowledge-base/how-collections-work#payments-artery-checks). | |
 
 ## Funding
 
@@ -97,6 +98,6 @@ Artery uses a small set of words, and always in the same sense, across the dashb
 | Term | What it means |
 |---|---|
 | **Transactions** | Every movement on your account in one list: collections, funding and withdrawals. See [Finding a transaction](/knowledge-base/finding-a-transaction). |
-| **Statement** | A daily summary of your account, emailed to your statement recipients: opening balance + credits − debits = closing balance. See [Statements](/knowledge-base/statements). |
-| **Statement recipient** | An email address that receives your daily statement. |
+| **Statement** | A daily or monthly summary of your account, emailed to your statement recipients: opening balance + credits − debits = closing balance. See [Statements](/knowledge-base/statements). |
+| **Statement recipient** | An email address that receives your statements. |
 | **Logs** | A permanent record of every sign-in, key, wallet, withdrawal and people change on your account, kept for seven years. See [Settings and logs](/knowledge-base/settings-and-logs#logs). |

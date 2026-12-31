@@ -15,15 +15,16 @@ Your schedule is always shown on your **Balances** settlement card and in **Sett
 
 When Easypay confirms a payment, the collection is stamped with its **settlement due date**, using the schedule in force at the time it was paid. That date never moves later.
 
+- Days are counted in **UTC**: a day closes at midnight UTC, and the settlement batch runs at **12:00 UTC** on the due date.
 - Settlement runs on **South African business days** only. A collection due on a weekend or public holiday settles on the next business day.
 - If your schedule changes, the new schedule applies to collections paid after the change. Dates already stamped stay as they are.
 
 ## Collections on hold
 
-Occasionally Artery may hold a single collection, for example to check a payment or review a reversal. A held collection shows as **On hold**, stays out of your scheduled settlement dates, and settlement skips it until it's released. Once released, it settles in the next batch. A payment held before it's credited appears on **Balances** as **under review, not yet credited**.
+Occasionally Artery may hold a single collection, for example to check a payment or review a reversal. A held collection shows as **On hold**, stays out of your scheduled settlement dates, and settlement skips it until it's released. Once released, it settles in the next batch. A payment held before it's credited appears on **Balances** as **under review, not yet credited**. See [Payments Artery checks](/knowledge-base/how-collections-work#payments-artery-checks).
 
 If you have questions about a held collection, email [support@artery.money](mailto:support@artery.money) with its transaction id.
 
 ## Getting notified
 
-Artery sends a `collection.settled` webhook when a collection settles. Each settlement also appears on your next [statement](/knowledge-base/statements).
+Artery sends a `collection.settled` webhook when a collection settles. Your daily [statement](/knowledge-base/statements) also lists what settled that day, with the settlement batch.

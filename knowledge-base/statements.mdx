@@ -1,20 +1,52 @@
 ---
 title: "Statements"
-description: "Your daily statement, who receives it, and how to reconcile against it."
+description: "Your daily and monthly statements, who receives them, and how to reconcile against them."
 ---
 
 ## Your daily statement
 
-Artery emails you a statement **every day**, including weekends. You can also download the latest one from **Balances**, as CSV or XLSX.
+Every morning, including weekends, Artery emails you a statement for the day before, as CSV and XLSX. You can also download the latest one from **Balances**.
 
-Each statement balances: **opening balance + credits − debits = closing balance**. The closing balance is your total balance at Artery.
+A statement covers one full day in UTC, from midnight to midnight, and its amounts are in US dollars unless the column says ZAR.
 
-## Who receives it
+Each statement balances: **opening balance + credits − debits = closing balance**. The closing balance is your total balance at Artery. The statement also shows how it splits into Available, Pending and Reserved.
 
-Statements go to the recipients set on your account, shown in **Settings**. To change them, the Owner emails [support@artery.money](mailto:support@artery.money) from the Owner's address.
+## Your monthly statement
+
+After each month ends, Artery also emails you a statement for the whole month, as PDF, CSV and XLSX.
+
+## Who receives them
+
+Statements go to the recipients set on your account. The Owner's email is the first one, added when the account is created. To add or change recipients, the Owner emails [support@artery.money](mailto:support@artery.money) from the Owner's address.
+
+## What each line shows
+
+There's one line for each collection, funding, withdrawal or reversal.
+
+| Column | What it shows |
+|---|---|
+| **Date & Time (UTC)** | When it happened, in UTC. For a collection, it's when your customer paid. |
+| **Type** | Collection, funding, withdrawal or reversal. |
+| **ID** | The same id as in **Transactions** and the API: `col_`, `fnd_` or `wdr_`. |
+| **Partner Reference** | Your own reference, if you gave one. |
+| **Amount (ZAR)** | What your customer paid, in rand. Collections and reversals only. |
+| **Rate** | The exchange rate locked for the collection. |
+| **Gross (USD)** | The amount before the fee. |
+| **Fee (USD)** | Artery's fee. |
+| **Net (USD)** | The change to your balance. It's negative for a withdrawal, where it includes the fee, and for a reversal. |
+| **Wallet Address** | The wallet a withdrawal was sent to. |
+| **Network** | The network the withdrawal was sent on. |
+
+A **reversal** is a payment that was taken back after it was credited. It keeps the id of the original collection. See [Payments Artery checks](/knowledge-base/how-collections-work#payments-artery-checks).
+
+### Settled today
+
+When collections settled that day, your daily statement also has a **Settled today** section. It lists each one with its PIN ID, its amount in US dollars and its settlement batch.
 
 ## Reconciling
 
-Every line carries the same ids you see in **Transactions** and in the API: the transaction id, the Easypay PIN, your own reference, and the settlement batch.
+Match on **your own reference** for collections you created, or on the **ID** for any line.
 
-Match on **your own reference** for collections you created, and on the **settlement batch** to tie Available credits back to the collections in them.
+A collection is on the statement for the day it was added to your balance, while it's still Pending. When it settles, it moves from Pending to Available. Your total balance doesn't change, so settlement isn't a credit or a debit. To match settled money to its collections, use the **Settled today** section, or the `collection.settled` [webhook](/api-reference/webhooks), which also carries the settlement batch.
+
+If Artery checked a payment before crediting it, its line can show an earlier date than the statement it's on: the date is when your customer paid.
