@@ -8,12 +8,8 @@ info:
     Easypay PINs, and receive the net amount in US dollars on your Artery balance. You fund and
     withdraw that balance in stablecoin.
 
-    **Draft (1 Dec 2026).** Realigned by hand to the partner routes in `Nuage-Payments/jano-money`
-    (`dev`): `artery/artery-b2b.controller.ts`, `custody/custody-withdrawals.controller.ts`,
-    `artery/withdrawal-destinations.controller.ts`, `custody/funding.controller.ts`, with types from
-    `packages/types/src/artery.ts` and `custody.ts`. The code also generates its own OpenAPI file
-    (`@nestjs/swagger`, `/api/v1/docs-json`); once exported it should replace this file. Charges and
-    transfers (the Flutterwave consumer rail) are left out: they're off on the standalone Artery API.
+    **Draft.** This API may change before launch. Build against the sandbox, and check
+    https://docs.artery.money for changes.
   contact:
     name: Artery support
     email: support@artery.money
